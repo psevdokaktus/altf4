@@ -2,7 +2,7 @@ name: AltF4 Twitch status
 on:
   workflow_dispatch:
   schedule:
-       - cron: '7,17,27,37,47,57 * * * *'
+    - cron: '7,17,27,37,47,57 * * * *'
   push:
     branches: [main]
     paths: ['members.js', '.github/workflows/live.yml']
@@ -16,14 +16,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Fetch Twitch statuses
         shell: bash
         run: |
           python3 - <<'PY'
-          import json, re, time
+          import json, re, time, threading
+          from concurrent.futures import ThreadPoolExecutor
           from datetime import datetime, timezone
           from pathlib import Path
           from urllib.parse import urlparse
@@ -48,48 +49,68 @@ jobs:
                   except (ValueError, TypeError):
                       pass
 
-          limited = False
+          limited = threading.Event()
+          lock = threading.Lock()
           last = 0.0
-          def get(endpoint, login):
-              global limited, last
-              if limited:
-                  return None
-              time.sleep(max(0, 1.1 - (time.monotonic() - last)))
-              last = time.monotonic()
-              try:
-                  req = Request(f'https://decapi.me/twitch/{endpoint}/{login}', headers={'User-Agent': 'AltF4-community-status/1.0'})
-                  with urlopen(req, timeout=8) as response:
-                      return response.read(4096).decode('utf-8').strip()
-              except HTTPError as e:
-                  if e.code == 429:
-                      limited = True
-                  print(f'{endpoint}: HTTP {e.code}')
-              except (OSError, UnicodeError) as e:
-                  print(f'{endpoint}: {type(e).__name__}')
+          deadline = time.monotonic() + 390
+
+          def get(endpoint, login, attempts=2):
+              global last
+              for attempt in range(1, attempts + 1):
+                  if limited.is_set() or time.monotonic() + 20 > deadline:
+                      return None
+                  with lock:
+                      if limited.is_set():
+                          return None
+                      time.sleep(max(0, 1.2 - (time.monotonic() - last)))
+                      if time.monotonic() + 20 > deadline:
+                          return None
+                      last = time.monotonic()
+                  try:
+                      req = Request(f'https://decapi.me/twitch/{endpoint}/{login}', headers={'User-Agent': 'AltF4-community-status/1.1'})
+                      with urlopen(req, timeout=15) as response:
+                          return response.read(4096).decode('utf-8').strip()
+                  except HTTPError as e:
+                      print(f'{login} {endpoint}: HTTP {e.code} (attempt {attempt})', flush=True)
+                      if e.code == 429:
+                          limited.set()
+                          return None
+                      if e.code not in (408, 500, 502, 503, 504):
+                          return None
+                  except (OSError, UnicodeError) as e:
+                      print(f'{login} {endpoint}: {type(e).__name__} (attempt {attempt})', flush=True)
+                  if attempt < attempts:
+                      time.sleep(3)
               return None
 
           def utc_now():
               return datetime.now(timezone.utc).isoformat()
 
-          statuses = {}
-          for login in sorted(channels):
+          def check(login):
               uptime = get('uptime', login)
-              checked = utc_now()
-              result = {'status': 'unknown', 'checkedAt': checked}
+              result = {'status': 'unknown', 'checkedAt': utc_now()}
               if uptime and uptime.lower() == f'{login} is offline':
                   result['status'] = 'offline'
               elif uptime and re.fullmatch(r'\d+\s+(?:years?|months?|weeks?|days?|hours?|minutes?|seconds?)(?:(?:,\s*|\s+and\s+|\s+)\d+\s+(?:years?|months?|weeks?|days?|hours?|minutes?|seconds?))*', uptime, re.I):
                   result.update(status='live', uptime=uptime)
-                  viewers = get('viewercount', login)
-                  if viewers and re.fullmatch(r'\d+', viewers):
-                      result['viewers'] = int(viewers)
-                  game = get('game', login)
-                  if game and not re.search(r'(?i)error|not found|no game|is offline|rate limit|^<', game):
-                      result['game'] = game[:160]
-              statuses[login] = result
+              print(f'{login}: {result["status"]}', flush=True)
+              return login, result
+
+          def details(login):
+              result = statuses[login]
+              viewers = get('viewercount', login)
+              if viewers and re.fullmatch(r'\d+', viewers):
+                  result['viewers'] = int(viewers)
+              game = get('game', login)
+              if game and not re.search(r'(?i)error|not found|no game|is offline|rate limit|^<', game):
+                  result['game'] = game[:160]
+
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              statuses = dict(pool.map(check, sorted(channels)))
+              list(pool.map(details, [login for login, row in statuses.items() if row['status'] == 'live']))
           payload = {'updatedAt': utc_now(), 'channels': statuses}
           Path('/tmp/altf4-live.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-          print(f'Checked {len(channels)} channels; live: {sum(v["status"] == "live" for v in statuses.values())}')
+          print(f'Checked {len(channels)} channels; live: {sum(v["status"] == "live" for v in statuses.values())}; unknown: {sum(v["status"] == "unknown" for v in statuses.values())}')
           PY
       - name: Publish status snapshot to separate branch
         shell: bash
