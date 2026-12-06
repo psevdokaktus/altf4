@@ -1,40 +1,37 @@
 {
-  "updatedAt": "2026-12-05T19:28:24.646436+00:00",
+  "updatedAt": "2026-12-06T01:04:05.038076+00:00",
   "channels": {
     "anyavishlive": {
       "status": "offline",
-      "checkedAt": "2026-12-05T19:27:42.397165+00:00"
+      "checkedAt": "2026-12-06T01:03:51.833119+00:00"
     },
     "foxevilblack": {
       "status": "offline",
-      "checkedAt": "2026-12-05T19:27:43.433444+00:00"
+      "checkedAt": "2026-12-06T01:03:52.980193+00:00"
     },
     "helga_hide": {
-      "status": "live",
-      "checkedAt": "2026-12-05T19:28:03.537647+00:00",
-      "uptime": "3 hours, 31 minutes, 37 seconds",
-      "viewers": 5,
-      "game": "ELDEN RING NIGHTREIGN"
+      "status": "offline",
+      "checkedAt": "2026-12-06T01:03:54.134854+00:00"
     },
     "pendrrag0nx": {
       "status": "offline",
-      "checkedAt": "2026-12-05T19:28:05.253692+00:00"
+      "checkedAt": "2026-12-06T01:03:55.435162+00:00"
     },
     "psevdokaktus": {
       "status": "offline",
-      "checkedAt": "2026-12-05T19:27:57.331970+00:00"
+      "checkedAt": "2026-12-06T01:03:56.533692+00:00"
     },
     "tonespire": {
       "status": "offline",
-      "checkedAt": "2026-12-05T19:27:58.122661+00:00"
+      "checkedAt": "2026-12-06T01:03:57.735905+00:00"
     },
     "vladikradi": {
       "status": "offline",
-      "checkedAt": "2026-12-05T19:28:12.090456+00:00"
+      "checkedAt": "2026-12-06T01:04:05.037498+00:00"
     },
     "wdable": {
       "status": "offline",
-      "checkedAt": "2026-12-05T19:28:22.093126+00:00"
+      "checkedAt": "2026-12-06T01:04:00.411168+00:00"
     }
   }
 }
