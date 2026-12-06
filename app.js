@@ -7,7 +7,8 @@ const published = allMembers.filter(m => !m.draft);
 const $ = id => document.getElementById(id);
 const colors = ['#6b4c97', '#386976', '#80566c', '#675579', '#55766d', '#87636b', '#4b6986', '#655294', '#816849'];
 const LIVE_URL = 'https://raw.githubusercontent.com/psevdokaktus/altf4/live-data/live.json';
-const MAX_AGE = 45 * 60 * 1000;
+const LIVE_PRIMARY_URL = document.querySelector('meta[name="live-status-url"]')?.content.trim();
+const MAX_AGE = 15 * 60 * 1000;
 const MOODS = {
   horror: { label: 'Хорроры', genres: ['Хорроры'] },
   story: { label: 'Сюжет и приключения', genres: ['Сюжет', 'Приключения', 'РПГ'] },
@@ -222,16 +223,22 @@ function render() { if (profileMode) renderProfileLive(); else { renderAir(); re
 async function refreshLive() {
   if (liveInFlight) return;
   liveInFlight = true;
-  let timer;
   try {
-    const controller = new AbortController(); timer = setTimeout(() => controller.abort(), 10000);
-    const response = await fetch(LIVE_URL, { cache: 'no-store', signal: controller.signal });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    const data = await response.json();
-    if (!data || !data.channels || typeof data.channels !== 'object' || Array.isArray(data.channels) || !fresh(data.updatedAt)) throw new Error('Invalid or stale snapshot');
-    snapshot = data;
-  } catch { if (snapshot && !fresh(snapshot.updatedAt)) snapshot = null; }
-  finally { clearTimeout(timer); liveLoading = false; liveInFlight = false; render(); }
+    const sources = LIVE_PRIMARY_URL?.startsWith('https://') ? [LIVE_PRIMARY_URL, LIVE_URL] : [LIVE_URL];
+    for (const url of sources) {
+      const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(url, { cache: url === LIVE_URL ? 'no-store' : 'default', signal: controller.signal });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        if (!data || !data.channels || typeof data.channels !== 'object' || Array.isArray(data.channels) || !fresh(data.updatedAt)) throw new Error('Invalid or stale snapshot');
+        if (!snapshot || Date.parse(data.updatedAt) >= Date.parse(snapshot.updatedAt)) snapshot = data;
+        break;
+      } catch { /* The next source may still have a fresh snapshot. */ }
+      finally { clearTimeout(timer); }
+    }
+    if (snapshot && !fresh(snapshot.updatedAt)) snapshot = null;
+  } finally { liveLoading = false; liveInFlight = false; render(); }
 }
 
 function setupProfile() {

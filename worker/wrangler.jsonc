@@ -1,0 +1,7 @@
+{
+  "name": "altf4-live",
+  "main": "live-status.mjs",
+  "compatibility_date": "2026-12-06",
+  "workers_dev": true,
+  "cache": { "enabled": true }
+}
