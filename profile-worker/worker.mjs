@@ -106,7 +106,7 @@ async function handle(request, env) {
     if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type') || '')) return json({ error: 'Нужен JSON.' }, 415, headers);
     const bytes = await boundedBody(request, MAX_THEME_BYTES);
     if (!bytes) return json({ error: 'Слишком большой запрос.' }, 413, headers);
-    let input; try { input = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); } catch { return json({ error: 'Неправильный JSON.' }, 400, headers); }
+    let input; try { input = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bytes)); } catch { return json({ error: 'Неправильный JSON.' }, 400, headers); }
     const theme = validateTheme(input);
     if (!theme) return json({ error: 'Проверь поля оформления.' }, 400, headers);
     await env.PROFILES.put('theme:' + member, JSON.stringify(theme));
