@@ -266,6 +266,14 @@ async function manualCheckLive() {
   }
 }
 
+async function loadProfileAppearance(member) {
+  try {
+    const { fetchMemberTheme, applyTheme } = await import('./profile-theme.mjs');
+    const result = await fetchMemberTheme(member.name);
+    if (result && profileMember === member) applyTheme($('profile'), result.theme, result.images);
+  } catch { /* Customization is optional; basic profiles still work. */ }
+}
+
 function setupProfile() {
   $('home').hidden = true; $('profile').hidden = false;
   document.querySelectorAll('header a[href^="#"],footer a[href^="#"]').forEach(a => a.href = './index.html' + a.getAttribute('href'));
@@ -305,6 +313,7 @@ function setupProfile() {
     channels.append(check, feedback);
   }
   channels.append(links); grid.append(bio, channels); root.append(grid);
+  loadProfileAppearance(m);
 }
 function renderProfileLive() {
   if (!profileMember) return;

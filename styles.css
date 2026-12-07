@@ -20,3 +20,16 @@
 .air-tools{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}.check-live{background:#ceff6310;border:1px solid #ceff6350;color:var(--lime);font-size:.8125rem;font-weight:800;line-height:1.4;border-radius:7px;padding:8px 13px;white-space:nowrap;min-height:36px;transition:background .18s,border-color .18s}.check-live:hover:not(:disabled){background:#ceff6324;border-color:var(--lime)}.check-live:disabled{opacity:.65}.check-feedback{color:#c7e9a1;font-size:.75rem;margin:-10px 0 16px}.check-feedback.is-error{color:#e0b0bd}.profile-check{margin:-6px 0 15px}.profile-panel .check-feedback{margin:-5px 0 17px}
 @media(max-width:850px){.air-tools{justify-content:flex-start}.air-meta .air-tools #airTime{text-align:left}}
 @media(max-width:600px){.air-tools{gap:8px}.check-live{font-size:.75rem;padding:8px 10px}.check-feedback{margin:-6px 0 14px}}
+
+/* Streamer themes keep profile content legible and never change the shared catalogue. */
+.profile-themed{--profile-accent:#ceff63;--profile-banner-position:center;--profile-banner-image:url('assets/hero-world.webp');position:relative;isolation:isolate;border-radius:20px}
+.profile-themed.has-profile-background:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#101016d9,#101016ee 75%),var(--profile-background-image) center top/cover fixed;border-radius:20px}
+.profile-themed .profile-hero{border-color:color-mix(in srgb,var(--profile-accent) 45%,#35303c)}
+.profile-themed .profile-banner{background-image:linear-gradient(0deg,#171620,#17162025),var(--profile-banner-image);background-position:center,var(--profile-banner-position);background-size:cover}
+.profile-themed .profile-identity .eyebrow,.profile-themed .profile-back:hover,.profile-themed .profile-tagline{color:color-mix(in srgb,var(--profile-accent) 55%,#fff)}
+.profile-themed .profile-header>.avatar{border-color:#171620}
+.profile-tagline{max-width:60ch;font-size:.95rem!important;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+.profile-sticker{position:absolute;top:15px;right:18px;width:min(17vw,160px);height:min(17vw,160px);object-fit:contain;pointer-events:none;filter:drop-shadow(0 10px 15px #000b)}
+.profile-sticker.sticker-left{right:auto;left:18px}
+.profile-themed .profile-panel{background:#191920ed;backdrop-filter:blur(8px)}
+@media(max-width:600px){.profile-sticker{top:9px;right:9px;width:80px;height:80px}.profile-sticker.sticker-left{left:9px}.profile-themed.has-profile-background:before{background-attachment:scroll}}
