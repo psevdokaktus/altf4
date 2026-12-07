@@ -7,7 +7,7 @@ const published = allMembers.filter(m => !m.draft);
 const $ = id => document.getElementById(id);
 const colors = ['#6b4c97', '#386976', '#80566c', '#675579', '#55766d', '#87636b', '#4b6986', '#655294', '#816849'];
 const LIVE_URL = 'https://raw.githubusercontent.com/psevdokaktus/altf4/live-data/live.json';
-const MAX_AGE = 45 * 60 * 1000;
+const MAX_AGE = 15 * 60 * 1000;
 const MOODS = {
   horror: { label: 'Хорроры', genres: ['Хорроры'] },
   story: { label: 'Сюжет и приключения', genres: ['Сюжет', 'Приключения', 'РПГ'] },
@@ -15,6 +15,7 @@ const MOODS = {
   chat: { label: 'Общение', genres: ['Just chating', 'Just chatting', 'Общение'] }
 };
 let snapshot = null, liveLoading = true, liveInFlight = false;
+let manualInFlight = false, manualNextAt = 0;
 let selectedGenre = 'Все', selectedMood = null, showAllGenres = false;
 const requestedProfile = new URLSearchParams(location.search).get('streamer');
 const profileMode = requestedProfile !== null;
@@ -100,7 +101,7 @@ function statusLabel(m) {
 function statusNode(m) { return el('span', 'status ' + (stream(m)?.status || ''), statusLabel(m)); }
 function stamp() {
   if (!snapshot || !fresh(snapshot.updatedAt)) return '';
-  return 'Проверено в ' + new Date(snapshot.updatedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + ' · местное время';
+  return (snapshot.source === 'manual' ? 'Проверено вручную в ' : 'Проверено в ') + new Date(snapshot.updatedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + ' · местное время';
 }
 function externalLink(url, cls, label) {
   const node = el('a', cls, label);
@@ -220,18 +221,49 @@ function renderCatalog() {
 }
 function render() { if (profileMode) renderProfileLive(); else { renderAir(); renderCatalog(); } }
 async function refreshLive() {
-  if (liveInFlight) return;
+  if (liveInFlight || manualInFlight) return;
   liveInFlight = true;
-  let timer;
   try {
-    const controller = new AbortController(); timer = setTimeout(() => controller.abort(), 10000);
-    const response = await fetch(LIVE_URL, { cache: 'no-store', signal: controller.signal });
+    const response = await fetch(LIVE_URL, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const data = await response.json();
     if (!data || !data.channels || typeof data.channels !== 'object' || Array.isArray(data.channels) || !fresh(data.updatedAt)) throw new Error('Invalid or stale snapshot');
-    snapshot = data;
+    if (!snapshot || Date.parse(data.updatedAt) >= Date.parse(snapshot.updatedAt)) snapshot = data;
   } catch { if (snapshot && !fresh(snapshot.updatedAt)) snapshot = null; }
-  finally { clearTimeout(timer); liveLoading = false; liveInFlight = false; render(); }
+  finally { liveLoading = false; liveInFlight = false; render(); }
+}
+
+function manualFeedback(message, error = false) {
+  for (const id of ['checkFeedback', 'profileCheckFeedback']) {
+    const node = $(id); if (!node) continue;
+    node.textContent = message; node.hidden = !message; node.classList.toggle('is-error', error);
+  }
+}
+function updateManualButtons() {
+  for (const button of document.querySelectorAll('[data-manual-check]')) {
+    const cooling = Date.now() < manualNextAt;
+    button.disabled = manualInFlight || cooling;
+    button.textContent = manualInFlight ? 'Проверяем…' : cooling ? 'Повторить через минуту' : 'Проверить сейчас';
+  }
+}
+async function manualCheckLive() {
+  if (manualInFlight || Date.now() < manualNextAt) return;
+  const logins = [...new Set(published.map(twitchLogin).filter(Boolean))].sort();
+  if (!logins.length) return;
+  manualInFlight = true; updateManualButtons(); manualFeedback('Проверяем эфиры Twitch…');
+  try {
+    const { checkAll } = await import('./manual-status.mjs');
+    const { rows, known } = await checkAll(logins);
+    if (!known) { manualFeedback('Не удалось проверить эфиры. Попробуй позже.', true); return; }
+    const data = { updatedAt: new Date().toISOString(), channels: Object.fromEntries(rows), source: 'manual' };
+    if (!snapshot || Date.parse(data.updatedAt) >= Date.parse(snapshot.updatedAt)) snapshot = data;
+    manualFeedback(known === logins.length ? 'Проверены все Twitch-каналы.' : 'Проверено ' + known + ' из ' + logins.length + ' каналов; остальные статусы недоступны.');
+  } catch { manualFeedback('Не удалось проверить эфиры. Попробуй позже.', true); }
+  finally {
+    manualNextAt = Date.now() + 60000;
+    manualInFlight = false; updateManualButtons(); render();
+    setTimeout(updateManualButtons, 60100);
+  }
 }
 
 function setupProfile() {
@@ -265,7 +297,14 @@ function setupProfile() {
   if (m.games?.length) { bio.append(el('h2', '', 'Во что играю')); const games = el('div', 'profile-games'); m.games.forEach(g => games.append(el('span', 'profile-game', g))); bio.append(games); }
   if (m.genres?.length) { bio.append(el('h2', '', 'Что найдёшь на канале')); const tags = el('div', 'tags'); m.genres.forEach(g => tags.append(el('span', 'tag', g))); bio.append(tags); }
   const channels = el('section', 'profile-panel'); channels.append(el('h2', '', 'Заходи на эфир'));
-  const live = el('div', 'profile-live'); live.id = 'profileLive'; const links = el('div', 'profile-links'); links.id = 'profileLinks'; channels.append(live, links); grid.append(bio, channels); root.append(grid);
+  const live = el('div', 'profile-live'); live.id = 'profileLive'; const links = el('div', 'profile-links'); links.id = 'profileLinks'; channels.append(live);
+  if (twitchLogin(m)) {
+    const check = el('button', 'check-live profile-check', 'Проверить сейчас'); check.type = 'button'; check.dataset.manualCheck = ''; check.title = 'По нажатию проверка обращается к DecAPI с вашего устройства';
+    check.addEventListener('click', manualCheckLive);
+    const feedback = el('p', 'check-feedback'); feedback.id = 'profileCheckFeedback'; feedback.hidden = true; feedback.setAttribute('role', 'status');
+    channels.append(check, feedback);
+  }
+  channels.append(links); grid.append(bio, channels); root.append(grid);
 }
 function renderProfileLive() {
   if (!profileMember) return;
@@ -294,6 +333,9 @@ $('memberCount').textContent = published.length;
 $('communityCount').textContent = published.length + ' ' + ((published.length % 100 >= 11 && published.length % 100 <= 14) ? 'стримеров' : published.length % 10 === 1 ? 'стример' : [2, 3, 4].includes(published.length % 10) ? 'стримера' : 'стримеров') + ' — знакомься';
 $('heroAvatars').replaceChildren(...published.slice(0, 4).map(m => avatar(m)));
 $('draftNotice').hidden = !config.preview;
+const hasTwitch = published.some(m => twitchLogin(m));
+$('checkLive').hidden = !hasTwitch; $('checkLive').dataset.manualCheck = '';
+$('checkLive').addEventListener('click', manualCheckLive);
 const platforms = [...new Set(members.flatMap(m => (m.links || []).filter(l => safeUrl(l.url)).map(l => l.platform)))];
 $('platform').replaceChildren(new Option('Все площадки', 'all'), ...platforms.map(p => new Option(p, p)));
 for (const [id, event] of [['search', 'input'], ['platform', 'change'], ['liveOnly', 'change']]) $(id).addEventListener(event, render);
