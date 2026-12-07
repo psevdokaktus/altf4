@@ -8,4 +8,4 @@ id = "7311cd719e62486e90c728838befd8d1"
 
 [vars]
 # Include the actual GitHub Pages origin and any other domain where this site is published.
-ALLOWED_ORIGINS = "https://psevdokaktus.github.io,http://localhost:8000"
+ALLOWED_ORIGINS = "https://psevdokaktus.github.io"
