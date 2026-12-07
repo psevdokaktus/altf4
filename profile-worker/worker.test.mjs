@@ -16,7 +16,7 @@ function fixtures() {
         const value = contents.get(key);
         if (value === undefined) return null;
         if (format === 'json') return JSON.parse(value);
-        if (format === 'arrayBuffer') return value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength);
+        if (format === 'arrayBuffer') return value instanceof ArrayBuffer ? value : value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength);
         return value;
       },
       async put(key, value) { contents.set(key, value); },
@@ -63,6 +63,7 @@ test('only bounded WebP is published and only the owner can remove it', async ()
   assert.equal((await send('image/banner', 'PUT', codeAlice, '<svg onload="alert(1)">', 'image/webp')).status, 400);
   assert.equal((await send('image/banner', 'PUT', codeAlice, payload, 'image/webp')).status, 200);
   assert.equal(contents.has('image:Alice:banner'), true);
+  assert.equal(contents.get('image:Alice:banner') instanceof ArrayBuffer, true);
   assert.equal((await send('image/Alice/banner')).headers.get('X-Content-Type-Options'), 'nosniff');
   assert.equal((await send('image/banner', 'DELETE', codeBob)).status, 200);
   assert.equal(contents.has('image:Alice:banner'), true);

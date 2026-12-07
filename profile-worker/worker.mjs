@@ -123,7 +123,7 @@ async function handle(request, env) {
       const bytes = await boundedBody(request, MAX_IMAGE_BYTES);
       if (!bytes) return json({ error: 'Картинка больше 1,5 МБ.' }, 413, headers);
       if (!isWebp(bytes)) return json({ error: 'Неправильный файл WebP.' }, 400, headers);
-      await env.PROFILES.put(key, bytes);
+      await env.PROFILES.put(key, bytes.buffer);
       return json({ member, slot: path[2], saved: true }, 200, headers);
     }
   }
