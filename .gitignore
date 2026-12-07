@@ -1,0 +1,6 @@
+# Cloudflare local development state and private credentials must never be published.
+profile-worker/.dev.vars*
+profile-worker/.wrangler/
+profile-worker/private*
+profile-worker/*-codes.txt
+node_modules/

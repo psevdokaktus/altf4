@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101016">
+  <title>Оформить свою страницу — ALT+F4</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="editor.css">
+  <script src="profile-config.js" defer></script>
+  <script src="members.js" defer></script>
+  <script src="editor.mjs" type="module"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap nav"><a class="brand" href="./index.html" aria-label="Alt+F4, главная"><span class="brand-mark" aria-hidden="true">A+</span><span>ALT<span class="brand-plus">+</span>F4</span></a><a href="./index.html#streamers">К стримерам ↗</a></div></header>
+  <main class="wrap editor-page">
+    <p class="eyebrow">ТВОЯ СТРАНИЦА / ТВОЙ ХАРАКТЕР</p>
+    <h1>Оформи свой уголок в Alt+F4</h1>
+    <p class="editor-intro">Выбери цвет и добавь свои изображения. Изменения появятся на твоей странице без ожидания администратора.</p>
+    <p id="status" class="editor-status" role="status" aria-live="polite"></p>
+    <form id="loginForm" class="editor-box login-box">
+      <label for="code">Личный код доступа</label>
+      <input id="code" type="password" autocomplete="off" required placeholder="Код, который выдал Псевдокактус">
+      <button class="button primary" type="submit">Открыть редактор</button>
+      <p class="editor-note">Не пересылай свой код другим. Он даёт право менять оформление твоей страницы.</p>
+    </form>
+    <div id="editor" hidden>
+      <div class="editor-toolbar"><strong id="memberName"></strong><div><a id="viewProfile" href="./index.html">Открыть страницу ↗</a><button type="button" class="editor-logout" id="logout">Выйти</button></div></div>
+      <div class="editor-columns">
+        <div class="editor-controls">
+          <form id="themeForm" class="editor-box">
+            <h2>Стиль</h2>
+            <label for="accent">Акцентный цвет</label><input id="accent" type="color" value="#ceff63">
+            <label for="tagline">Твоя короткая фраза</label><textarea id="tagline" rows="3" maxlength="130" placeholder="Пару слов для зрителя"></textarea>
+            <label for="bannerPosition">Положение баннера</label><select id="bannerPosition"><option value="center">По центру</option><option value="top">Верх изображения</option><option value="bottom">Низ изображения</option></select>
+            <label for="stickerPosition">Где разместить декор</label><select id="stickerPosition"><option value="right">Справа</option><option value="left">Слева</option></select>
+            <button type="submit" class="button primary">Сохранить стиль</button>
+          </form>
+          <section class="editor-box" aria-labelledby="imagesTitle"><h2 id="imagesTitle">Свои изображения</h2><p class="editor-note">Форматы PNG, JPG, WebP. Мы уменьшим картинку и уберём встроенные метаданные перед загрузкой.</p>
+            <div class="image-row" data-slot="banner"><label for="bannerFile">Баннер страницы</label><input type="file" id="bannerFile" accept="image/png,image/jpeg,image/webp"><button type="button" class="editor-remove" data-remove="banner">Убрать баннер</button></div>
+            <div class="image-row" data-slot="background"><label for="backgroundFile">Фон страницы</label><input type="file" id="backgroundFile" accept="image/png,image/jpeg,image/webp"><button type="button" class="editor-remove" data-remove="background">Убрать фон</button></div>
+            <div class="image-row" data-slot="sticker"><label for="stickerFile">Декор с прозрачным фоном</label><input type="file" id="stickerFile" accept="image/png,image/jpeg,image/webp"><button type="button" class="editor-remove" data-remove="sticker">Убрать декор</button></div>
+            <p class="editor-note">Публикуй изображения, которыми имеешь право пользоваться. Баннер лучше делать широким, декор — в PNG с прозрачностью.</p>
+          </section>
+        </div>
+        <section class="editor-preview" aria-labelledby="previewTitle"><h2 id="previewTitle">Как выглядит твоя страница</h2>
+          <div class="profile-wrap" id="preview"><section class="profile-hero"><div class="profile-banner"></div><div class="profile-header"><div class="profile-identity"><p class="eyebrow">В ТВОЕЙ КОМПАНИИ / ALT+F4</p><h3 id="previewName"></h3><p>Участник</p></div></div></section><div class="profile-panel editor-sample"><h2>Знакомься</h2><p>Твой контент остаётся на своей странице, а оформление добавляет ему характер.</p></div></div>
+          <p class="editor-note">Здесь показано оформление. Открой свою страницу, чтобы увидеть его вместе с описанием и ссылками.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer><div class="wrap foot"><a class="brand" href="./index.html">ALT<span class="brand-plus">+</span>F4</a><span>Хорошая игра — только начало.</span></div></footer>
+</body>
+</html>

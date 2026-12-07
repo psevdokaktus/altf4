@@ -1,0 +1,12 @@
+name = "altf4-profiles"
+main = "worker.mjs"
+compatibility_date = "2026-10-01"
+
+# After 'npx wrangler kv namespace create PROFILES', add the emitted binding and id:
+# [[kv_namespaces]]
+# binding = "PROFILES"
+# id = "<the id returned by Wrangler>"
+
+[vars]
+# Include the actual GitHub Pages origin and any other domain where this site is published.
+ALLOWED_ORIGINS = "https://psevdokaktus.github.io"
