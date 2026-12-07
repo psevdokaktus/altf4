@@ -1,3 +1,2 @@
-// Set to the deployed Worker URL after it has a bound KV namespace and private codes.
-// For example: 'https://altf4-profiles.YOUR_SUBDOMAIN.workers.dev'.
-window.ALT_F4_PROFILE_API = '';
+// Cloudflare Worker for streamer-owned profile themes. Access codes never live here.
+window.ALT_F4_PROFILE_API = 'https://altf4-profiles.kserbinin30.workers.dev';
