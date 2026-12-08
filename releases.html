@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101016">
+  <meta name="description" content="Игровой радар Alt+F4: ожидаемые релизы недели, даты выхода, кадры из игр и ссылки на Steam. Выбирай, во что сыграть дальше.">
+  <title>Скоро выйдут игры — Alt+F4</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="releases.css">
+  <script src="releases.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Перейти к релизам</a>
+  <header class="top">
+    <div class="wrap nav">
+      <a class="brand" href="index.html#home" aria-label="Alt+F4, главная"><span class="brand-mark" aria-hidden="true">A+</span><span>ALT<span class="brand-plus">+</span>F4</span></a>
+      <nav class="navlinks" aria-label="Основная навигация"><a href="index.html#on-air">Эфиры</a><a href="index.html#streamers">Стримеры</a><a href="releases.html" aria-current="page">Релизы игр</a><a href="index.html#about">О нас</a></nav>
+      <a class="button surprise releases-nav-cta" href="index.html#streamers">Найти стримера ↗</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Открыть меню"><span></span><span></span></button>
+    </div>
+    <nav class="mobile-nav wrap" id="mobileNav" aria-label="Мобильная навигация" hidden><a href="index.html#on-air">Эфиры</a><a href="index.html#streamers">Стримеры</a><a href="releases.html" aria-current="page">Релизы игр</a><a href="index.html#about">О нас</a></nav>
+  </header>
+  <main id="content">
+    <section class="releases-hero" aria-labelledby="pageTitle">
+      <div class="wrap releases-hero-inner">
+        <div class="releases-hero-copy">
+          <p class="eyebrow">ALT+F4 / ИГРОВОЙ РАДАР</p>
+          <h1 id="pageTitle">Что выходит<br><span>на неделе?</span></h1>
+          <p>Новые миры на подходе. Мы отобрали игры, к которым хочется присмотреться, и собрали всё важное на одной странице.</p>
+          <a class="button primary" href="#games">Листать игры <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="week-display" aria-label="Неделя подборки">
+          <span class="week-display-label">НА РАДАРЕ / НЕДЕЛЯ</span>
+          <strong id="weekRange">— / —</strong>
+          <span id="weekMonth" class="week-display-month">Загружаем подборку</span>
+          <span class="week-display-mark" aria-hidden="true">✳</span>
+          <small>ALT+F4 · ИГРАЙ С НАМИ</small>
+        </div>
+      </div>
+      <div class="releases-hero-strip"><div class="wrap"><span>НОВЫЕ ИГРЫ</span><span>НОВЫЕ ИСТОРИИ</span><span>ТВОЙ СЛЕДУЮЩИЙ ВЕЧЕР</span></div></div>
+    </section>
+    <section class="wrap releases-content" id="games" aria-labelledby="gamesTitle">
+      <div class="releases-heading"><div><p class="eyebrow">БЛИЖАЙШИЕ РЕЛИЗЫ</p><h2 id="gamesTitle">На что обратить внимание<span class="accent">.</span></h2></div><p id="issueMeta" class="issue-meta" aria-live="polite">Загружаем игры…</p></div>
+      <p class="issue-message" id="issueMessage" role="status" hidden></p>
+      <div id="releaseDays" class="release-days"></div>
+      <p class="release-footnote" id="releaseNote" hidden>Даты указаны по страницам Steam на момент проверки и могут измениться. В разных регионах дата на витрине Steam иногда отличается.</p>
+    </section>
+    <section class="wrap releases-outro" aria-labelledby="outroTitle"><div><p class="eyebrow">А ДАЛЬШЕ?</p><h2 id="outroTitle">Игры интереснее, когда есть<br><span class="accent">с кем их обсудить.</span></h2><p>Загляни к нашим стримерам. Возможно, кто-то уже присмотрел ту самую игру на вечер.</p></div><a class="button primary" href="index.html#streamers">Познакомиться со стримерами ↗</a></section>
+    <noscript><div class="wrap notice">Для загрузки подборки игр включи JavaScript в браузере.</div></noscript>
+  </main>
+  <footer><div class="wrap foot"><a class="brand" href="index.html#home" aria-label="Alt+F4, главная">ALT<span class="brand-plus">+</span>F4</a><span>Хорошая игра — только начало.</span><small>© <span id="year">2026</span> Alt+F4</small></div></footer>
+</body>
+</html>

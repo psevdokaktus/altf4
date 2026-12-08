@@ -1,0 +1,74 @@
+{
+  "weekStart": "2026-12-14",
+  "weekEnd": "2026-12-20",
+  "updatedAt": "2026-12-08",
+  "games": [
+    {
+      "title": "Snap & Print",
+      "date": "2026-12-14",
+      "genre": "Уютная игра",
+      "description": "Открой фотомастерскую: снимай портреты, ретушируй кадры и восстанавливай старые фотографии. Для вечера, когда хочется создать что-то красивое.",
+      "steam": "https://store.steampowered.com/app/3946330/Snap__Print/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3946330/b7c9c2d1b52f6266292346c9fbd761e4538577ed/ss_b7c9c2d1b52f6266292346c9fbd761e4538577ed.1920x1080.jpg?t=1796710436"
+    },
+    {
+      "title": "Standard Procedures",
+      "date": "2026-12-14",
+      "genre": "Командный PvP",
+      "description": "Командный шутер, где переговоры и физика персонажей могут перевернуть любой план. С друзьями такой хаос обещает особенно много историй.",
+      "steam": "https://store.steampowered.com/app/3585490/Standard_Procedures/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3585490/3da5dd156b0760c424ab9d2965fd0ec5c21884e0/ss_3da5dd156b0760c424ab9d2965fd0ec5c21884e0.1920x1080.jpg?t=1796236845"
+    },
+    {
+      "title": "Defilade",
+      "date": "2026-12-15",
+      "genre": "Стратегия",
+      "earlyAccess": true,
+      "description": "Современная стратегия в реальном времени: три фракции, тактические решения и бойцы с самостоятельным поведением. На старте — ранний доступ.",
+      "steam": "https://store.steampowered.com/app/5246700/Defilade/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5246700/4f23ad596f66e76c01f3f247ec8ef6030e0f1444/ss_4f23ad596f66e76c01f3f247ec8ef6030e0f1444.1920x1080.jpg?t=1795706388"
+    },
+    {
+      "title": "Sandcastle",
+      "date": "2026-12-15",
+      "genre": "Песочница",
+      "description": "Строй замки из песка, меняй ландшафт и наблюдай, как волны переделывают твои творения. Медитативная песочница без спешки.",
+      "steam": "https://store.steampowered.com/app/3216520/Sandcastle/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3216520/405c05941c64dc93e574064e2dae1c061f9c51ef/ss_405c05941c64dc93e574064e2dae1c061f9c51ef.1920x1080.jpg?t=1796490461"
+    },
+    {
+      "title": "Act Normal",
+      "date": "2026-12-15",
+      "genre": "Игра на обман",
+      "description": "Спрячься среди прохожих и вычисли других игроков раньше, чем они раскусят тебя. В этой игре подозрительно даже слишком обычное поведение.",
+      "steam": "https://store.steampowered.com/app/4929280/Act_Normal/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4929280/431c6bffc11f2d4317baa6d839ca4d997051824d/ss_431c6bffc11f2d4317baa6d839ca4d997051824d.1920x1080.jpg?t=1796419736"
+    },
+    {
+      "title": "Did You See That?",
+      "date": "2026-12-16",
+      "genre": "Кооп-хоррор",
+      "description": "Хоррор на двоих: в одном парке аттракционов вы видите разные аномалии. Сверяйте наблюдения и выбирайте путь, пока клоун не потерял терпение.",
+      "steam": "https://store.steampowered.com/app/4830110/Did_You_See_That/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4830110/4b79621af9f9dd5e55d7b7b98e13a53457b881af/ss_4b79621af9f9dd5e55d7b7b98e13a53457b881af.1920x1080.jpg?t=1796147548"
+    },
+    {
+      "title": "MOTHERLODE",
+      "date": "2026-12-17",
+      "genre": "Добыча и кооп",
+      "earlyAccess": true,
+      "description": "Добывай ресурсы от первого лица, строй машины и налаживай путь от шахты до базы. Копать можно вместе с друзьями; на старте — ранний доступ.",
+      "steam": "https://store.steampowered.com/app/5244330/MOTHERLODE/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5244330/80e23f7c536afdd3fd87cea138bf1af390c5fb2e/ss_80e23f7c536afdd3fd87cea138bf1af390c5fb2e.1920x1080.jpg?t=1796408159"
+    },
+    {
+      "title": "Blood Rails",
+      "date": "2026-12-18",
+      "genre": "Выживание и кооп",
+      "earlyAccess": true,
+      "description": "Укрепляй бронепоезд, обыскивай заброшенные поселения и двигайся через мёртвый континент, пока орда не догнала. На старте — ранний доступ.",
+      "steam": "https://store.steampowered.com/app/5558940/Blood_Rails/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5558940/9269902bb6bf88755d027495461f0718384a6d40/ss_9269902bb6bf88755d027495461f0718384a6d40.1920x1080.jpg?t=1796686026"
+    }
+  ]
+}
