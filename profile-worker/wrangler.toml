@@ -2,6 +2,9 @@ name = "altf4-profiles"
 main = "worker.mjs"
 compatibility_date = "2026-10-01"
 
+[triggers]
+crons = ["*/5 * * * *"]
+
 [[kv_namespaces]]
 binding = "PROFILES"
 id = "7311cd719e62486e90c728838befd8d1"
