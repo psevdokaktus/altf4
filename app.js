@@ -7,8 +7,9 @@ const published = allMembers.filter(m => !m.draft);
 const $ = id => document.getElementById(id);
 const colors = ['#6b4c97', '#386976', '#80566c', '#675579', '#55766d', '#87636b', '#4b6986', '#655294', '#816849'];
 const LIVE_URL = (window.ALT_F4_PROFILE_API || '').replace(/\/$/, '') + '/v1/live';
-const BACKUP_LIVE_URL = 'https://raw.githubusercontent.com/psevdokaktus/altf4/live-data/live.json';
+const BACKUP_LIVE_URL = './live.json';
 const MAX_AGE = 15 * 60 * 1000;
+const BACKUP_MAX_AGE = 20 * 60 * 1000;
 const MOODS = {
   horror: { label: 'Хорроры', genres: ['Хорроры'] },
   story: { label: 'Сюжет и приключения', genres: ['Сюжет', 'Приключения', 'РПГ'] },
@@ -82,13 +83,32 @@ function twitchLogin(m) {
   }
   return null;
 }
-function fresh(value) { const age = Date.now() - Date.parse(value); return Number.isFinite(age) && age >= -120000 && age <= MAX_AGE; }
+function fresh(value, maxAge = MAX_AGE) { const age = Date.now() - Date.parse(value); return Number.isFinite(age) && age >= -120000 && age <= maxAge; }
+function snapshotFresh(data) { return !!data && fresh(data.updatedAt, data.source === 'github-pages' ? BACKUP_MAX_AGE : MAX_AGE); }
+async function fetchTimed(url, options, timeoutMs) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try { return await fetch(url, { ...options, ...(controller ? { signal: controller.signal } : {}) }); }
+  finally { if (timer !== null) clearTimeout(timer); }
+}
+async function readLiveSnapshot(url, timeoutMs) {
+  const response = await fetchTimed(url, { cache: 'no-store', credentials: 'omit' }, timeoutMs);
+  if (!response.ok) throw new Error('Live status HTTP ' + response.status);
+  const data = await response.json();
+  if (!data || !data.channels || typeof data.channels !== 'object' || Array.isArray(data.channels) || !snapshotFresh(data)) throw new Error('Invalid or stale snapshot');
+  return data;
+}
+function showLiveSnapshot(data) {
+  if (!snapshot || Date.parse(data.updatedAt) >= Date.parse(snapshot.updatedAt)) snapshot = data;
+  liveLoading = false;
+  render();
+}
 function stream(m) {
   const login = twitchLogin(m);
   if (!login) return null;
-  if (!snapshot || !fresh(snapshot.updatedAt)) return { status: 'unknown', login };
+  if (!snapshotFresh(snapshot)) return { status: 'unknown', login };
   const row = Object.prototype.hasOwnProperty.call(snapshot.channels, login) ? snapshot.channels[login] : null;
-  if (!row || !fresh(row.checkedAt) || !['live', 'offline'].includes(row.status)) return { status: 'unknown', login };
+  if (!row || !fresh(row.checkedAt, snapshot.source === 'github-pages' ? BACKUP_MAX_AGE : MAX_AGE) || !['live', 'offline'].includes(row.status)) return { status: 'unknown', login };
   return { ...row, login };
 }
 function isLive(m) { return stream(m)?.status === 'live'; }
@@ -101,8 +121,8 @@ function statusLabel(m) {
 }
 function statusNode(m) { return el('span', 'status ' + (stream(m)?.status || ''), statusLabel(m)); }
 function stamp() {
-  if (!snapshot || !fresh(snapshot.updatedAt)) return '';
-  return (snapshot.source === 'manual' ? 'Проверено вручную в ' : 'Проверено в ') + new Date(snapshot.updatedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + ' · местное время';
+  if (!snapshotFresh(snapshot)) return '';
+  return (snapshot.source === 'github-pages' ? 'Резервная проверка в ' : snapshot.source === 'manual' ? 'Проверено вручную в ' : 'Проверено в ') + new Date(snapshot.updatedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + ' · местное время';
 }
 function externalLink(url, cls, label) {
   const node = el('a', cls, label);
@@ -225,20 +245,14 @@ async function refreshLive() {
   if (liveInFlight || manualInFlight) return;
   liveInFlight = true;
   try {
-    let data;
-    for (const url of [LIVE_URL, BACKUP_LIVE_URL]) {
-      try {
-        const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const result = await response.json();
-        if (!result || !result.channels || typeof result.channels !== 'object' || Array.isArray(result.channels) || !fresh(result.updatedAt)) throw new Error('Invalid or stale snapshot');
-        data = result; break;
-      } catch { /* The other source may still have a recent snapshot. */ }
-    }
-    if (!data) throw new Error('Live snapshot unavailable');
-    if (!snapshot || Date.parse(data.updatedAt) >= Date.parse(snapshot.updatedAt)) snapshot = data;
-  } catch { if (snapshot && !fresh(snapshot.updatedAt)) snapshot = null; }
-  finally { liveLoading = false; liveInFlight = false; render(); }
+    await Promise.allSettled([
+      readLiveSnapshot(LIVE_URL, 10000).then(showLiveSnapshot),
+      readLiveSnapshot(BACKUP_LIVE_URL, 7000).then(showLiveSnapshot)
+    ]);
+  } finally {
+    if (snapshot && !snapshotFresh(snapshot)) snapshot = null;
+    liveLoading = false; liveInFlight = false; render();
+  }
 }
 
 function manualFeedback(message, error = false) {
@@ -260,10 +274,9 @@ async function manualCheckLive() {
   if (!logins.length) return;
   manualInFlight = true; updateManualButtons(); manualFeedback('Проверяем эфиры Twitch…');
   try {
-    const response = await fetch(LIVE_URL + '/refresh', {
+    const response = await fetchTimed(LIVE_URL + '/refresh', {
       method: 'POST', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
-      signal: AbortSignal.timeout(25000)
-    });
+    }, 12000);
     if (!response.ok) throw new Error('Live status HTTP ' + response.status);
     const data = await response.json();
     if (!data || !data.channels || typeof data.channels !== 'object' || Array.isArray(data.channels) || !fresh(data.updatedAt)) throw new Error('Invalid live snapshot');
@@ -271,7 +284,13 @@ async function manualCheckLive() {
     if (!snapshot || Date.parse(data.updatedAt) >= Date.parse(snapshot.updatedAt)) snapshot = data;
     manualFeedback(data.refreshed === false ? 'Данные уже проверены недавно. Следующая проверка — через несколько минут.'
       : known === logins.length ? 'Проверены все Twitch-каналы.' : 'Проверено ' + known + ' из ' + logins.length + ' каналов; остальные статусы недоступны.');
-  } catch { manualFeedback('Не удалось проверить эфиры. Попробуй позже.', true); }
+  } catch {
+    try {
+      const backup = await readLiveSnapshot(BACKUP_LIVE_URL, 7000);
+      showLiveSnapshot(backup);
+      manualFeedback('Быстрая проверка недоступна. Показаны данные последней плановой проверки.');
+    } catch { manualFeedback('Не удалось получить статусы эфиров. Открой профиль и загляни на канал.', true); }
+  }
   finally {
     manualNextAt = Date.now() + 60000;
     manualInFlight = false; updateManualButtons(); render();
