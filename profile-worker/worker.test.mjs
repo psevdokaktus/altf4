@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import worker, { isWebp, validateTheme } from './worker.mjs';
+import worker, { collectLive, handle, isWebp, liveChannels, validateTheme } from './worker.mjs';
 
 const codeAlice = 'A'.repeat(43), codeBob = 'B'.repeat(43);
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -69,4 +69,59 @@ test('only bounded WebP is published and only the owner can remove it', async ()
   assert.equal(contents.has('image:Alice:banner'), true);
   assert.equal((await send('image/banner', 'DELETE', codeAlice)).status, 200);
   assert.equal(contents.has('image:Alice:banner'), false);
+});
+
+const catalog = 'window.ALT_F4 = ' + JSON.stringify({ members: [
+  { name: 'Alice', links: [{ url: 'https://www.twitch.tv/alice' }] },
+  { name: 'Bob', links: [{ url: 'https://twitch.tv/bob' }] },
+  { name: 'Draft', draft: true, links: [{ url: 'https://twitch.tv/draft' }] },
+  { name: 'Invalid', links: [{ url: 'https://twitch.tv.evil.test/alice' }] }
+] }) + ';';
+
+function liveNetwork(url) {
+  if (url.endsWith('/members.js')) return Promise.resolve(new Response(catalog));
+  if (url.endsWith('/uptime/alice')) return Promise.resolve(new Response('1 hour, 2 minutes'));
+  if (url.endsWith('/uptime/bob')) return Promise.resolve(new Response('bob is offline'));
+  if (url.endsWith('/viewercount/alice')) return Promise.resolve(new Response('12'));
+  if (url.endsWith('/game/alice')) return Promise.resolve(new Response('Test Game'));
+  throw new Error('Unexpected upstream URL: ' + url);
+}
+
+test('only published Twitch channels are checked and live details are included', async () => {
+  assert.deepEqual(liveChannels(catalog), ['alice', 'bob']);
+  const live = await collectLive(liveNetwork);
+  assert.equal(live.channels.alice.status, 'live');
+  assert.equal(live.channels.alice.game, 'Test Game');
+  assert.equal(live.channels.alice.viewers, 12);
+  assert.equal(live.channels.bob.status, 'offline');
+  assert.equal(live.channels.draft, undefined);
+});
+
+test('a provider outage cannot turn all channels offline or replace the previous snapshot', async () => {
+  const { contents, env } = fixtures();
+  contents.set('live:snapshot', JSON.stringify({ updatedAt: new Date(0).toISOString(), channels: { alice: { status: 'live' } } }));
+  const request = new Request('https://worker.example/v1/live/refresh', { method: 'POST', headers: { Origin: env.ALLOWED_ORIGINS } });
+  const failed = await handle(request, env, async url => url.endsWith('/members.js') ? new Response(catalog) : new Response('Error', { status: 503 }));
+  assert.equal(failed.status, 503);
+  assert.equal(JSON.parse(contents.get('live:snapshot')).channels.alice.status, 'live');
+});
+
+test('manual refresh requires the site origin and reuses a recent status snapshot', async () => {
+  const { contents, env } = fixtures();
+  let upstreamCalls = 0;
+  const network = async url => { upstreamCalls++; return liveNetwork(url); };
+  const refresh = origin => new Request('https://worker.example/v1/live/refresh', { method: 'POST', headers: { Origin: origin } });
+  assert.equal((await handle(refresh('https://evil.example'), env, network)).status, 403);
+  const first = await handle(refresh(env.ALLOWED_ORIGINS), env, network);
+  assert.equal(first.status, 200);
+  assert.equal((await first.json()).refreshed, true);
+  assert.equal(contents.has('live:snapshot'), true);
+  const count = upstreamCalls;
+  const second = await handle(refresh(env.ALLOWED_ORIGINS), env, network);
+  assert.equal((await second.json()).refreshed, false);
+  assert.equal(upstreamCalls, count);
+  const publicStatus = await handle(new Request('https://worker.example/v1/live', { headers: { Origin: env.ALLOWED_ORIGINS } }), env, network);
+  assert.equal(publicStatus.status, 200);
+  assert.equal(publicStatus.headers.get('Access-Control-Allow-Origin'), env.ALLOWED_ORIGINS);
+  assert.equal((await publicStatus.json()).channels.bob.status, 'offline');
 });

@@ -6,6 +6,11 @@ const SLOTS = new Set(['banner', 'background', 'sticker']);
 const MAX_IMAGE_BYTES = 1_500_000;
 const MAX_THEME_BYTES = 4_096;
 const IMAGE_TYPE = 'image/webp';
+const LIVE_KEY = 'live:snapshot';
+const LIVE_COOLDOWN = 5 * 60 * 1000; // DecAPI also caches uptime for about five minutes.
+const LIVE_CATALOG = 'https://psevdokaktus.github.io/altf4/members.js';
+const UPTIME = /^\d+\s+(?:years?|months?|weeks?|days?|hours?|minutes?|seconds?)(?:(?:,\s*|\s+and\s+|\s+)\d+\s+(?:years?|months?|weeks?|days?|hours?|minutes?|seconds?))*$/i;
+let liveRefreshInFlight;
 
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers }
@@ -70,18 +75,111 @@ function originHeaders(request, env) {
   const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim());
   if (!origin || !allowed.includes(origin)) return null;
   return { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin',
-    'Access-Control-Allow-Methods': 'GET, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type',
     'Access-Control-Max-Age': '600' };
 }
 
-async function handle(request, env) {
+export function liveChannels(source) {
+  if (typeof source !== 'string' || source.length > 1_000_000) throw new Error('Invalid catalog');
+  const match = source.match(/window\.ALT_F4\s*=\s*(\{[\s\S]*\})\s*;?\s*$/);
+  if (!match) throw new Error('Invalid catalog');
+  const catalog = JSON.parse(match[1]);
+  if (!Array.isArray(catalog.members)) throw new Error('Invalid catalog');
+  const logins = new Set();
+  for (const member of catalog.members) {
+    if (member?.draft || !Array.isArray(member?.links)) continue;
+    for (const link of member.links) {
+      try {
+        const url = new URL(link.url), login = url.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+        if (url.protocol === 'https:' && ['twitch.tv', 'www.twitch.tv', 'm.twitch.tv'].includes(url.hostname) && /^[a-z0-9_]{1,25}$/.test(login)) logins.add(login);
+      } catch { /* Invalid member links are ignored. */ }
+    }
+  }
+  if (!logins.size || logins.size > 35) throw new Error('Invalid channel count');
+  return [...logins].sort();
+}
+
+async function decapi(endpoint, login, network) {
+  const response = await network('https://decapi.me/twitch/' + endpoint + '/' + login, {
+    signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'AltF4-community-status/1.2' }
+  });
+  if (!response.ok) throw new Error('DecAPI unavailable');
+  return (await response.text()).trim().slice(0, 4096);
+}
+
+async function limitedMap(values, limit, task) {
+  let next = 0;
+  const result = new Array(values.length);
+  await Promise.all(Array.from({ length: Math.min(limit, values.length) }, async () => {
+    while (next < values.length) {
+      const index = next++;
+      result[index] = await task(values[index]);
+    }
+  }));
+  return result;
+}
+
+export async function collectLive(network = fetch) {
+  const response = await network(LIVE_CATALOG, { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error('Catalog unavailable');
+  const logins = liveChannels(await response.text());
+  const checkedAt = new Date().toISOString();
+  const rows = await limitedMap(logins, 4, async login => {
+    const row = { status: 'unknown', checkedAt };
+    try {
+      const uptime = await decapi('uptime', login, network);
+      if (uptime.toLowerCase() === login + ' is offline') row.status = 'offline';
+      else if (UPTIME.test(uptime)) { row.status = 'live'; row.uptime = uptime; }
+    } catch { /* A failed request does not prove a channel is offline. */ }
+    return [login, row];
+  });
+  if (!rows.some(([, row]) => row.status !== 'unknown')) throw new Error('Live provider unavailable');
+  await limitedMap(rows.filter(([, row]) => row.status === 'live').slice(0, 4), 2, async ([login, row]) => {
+    const [viewers, game] = await Promise.allSettled([
+      decapi('viewercount', login, network), decapi('game', login, network)
+    ]);
+    if (viewers.status === 'fulfilled' && /^\d+$/.test(viewers.value)) row.viewers = Number(viewers.value);
+    if (game.status === 'fulfilled' && game.value && !/error|not found|no game|is offline|rate limit|^</i.test(game.value)) row.game = game.value.slice(0, 160);
+  });
+  return { updatedAt: new Date().toISOString(), channels: Object.fromEntries(rows), source: 'cloudflare' };
+}
+
+async function storedLive(env) {
+  return await env.PROFILES.get(LIVE_KEY, 'json');
+}
+
+async function refreshLiveSnapshot(env, network, force = false) {
+  if (liveRefreshInFlight) return liveRefreshInFlight;
+  liveRefreshInFlight = (async () => {
+    const previous = await storedLive(env);
+    const age = Date.now() - Date.parse(previous?.updatedAt);
+    if (!force && Number.isFinite(age) && age >= 0 && age < LIVE_COOLDOWN) return { ...previous, refreshed: false };
+    const current = await collectLive(network);
+    await env.PROFILES.put(LIVE_KEY, JSON.stringify(current));
+    return { ...current, refreshed: true };
+  })();
+  try { return await liveRefreshInFlight; }
+  finally { liveRefreshInFlight = null; }
+}
+
+export async function handle(request, env, network = fetch) {
   if (!env.PROFILES) return json({ error: 'Хранилище не подключено.' }, 503);
   const url = new URL(request.url), path = url.pathname.split('/').filter(Boolean);
   if (path[0] !== 'v1') return json({ error: 'Не найдено.' }, 404);
   const cors = originHeaders(request, env);
   if (request.method === 'OPTIONS') return cors ? new Response(null, { status: 204, headers: cors }) : json({ error: 'Недопустимый адрес сайта.' }, 403);
   const headers = cors || {};
+
+  if (path[1] === 'live' && path.length === 2 && request.method === 'GET') {
+    const current = await storedLive(env);
+    return current ? json(current, 200, headers) : json({ error: 'Данных об эфирах пока нет.' }, 503, headers);
+  }
+  if (path[1] === 'live' && path[2] === 'refresh' && path.length === 3 && request.method === 'POST') {
+    if (!cors) return json({ error: 'Недопустимый адрес сайта.' }, 403);
+    try { return json(await refreshLiveSnapshot(env, network), 200, headers); }
+    catch { return json({ error: 'Проверка эфиров временно недоступна.' }, 503, headers); }
+  }
 
   if (request.method === 'GET' && path[1] === 'theme' && path.length === 3 && MEMBER_RE.test(path[2])) {
     const stored = await env.PROFILES.get('theme:' + path[2], 'json');
@@ -138,5 +236,9 @@ export default {
       console.error('Profile API error:', error?.name || 'Unknown');
       return json({ error: 'Сервис временно недоступен.' }, 503, originHeaders(request, env) || {});
     }
+  },
+  async scheduled(_event, env) {
+    try { await refreshLiveSnapshot(env, fetch, true); }
+    catch (error) { console.error('Live status refresh failed:', error?.name || 'Unknown'); }
   }
 };

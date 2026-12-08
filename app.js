@@ -6,7 +6,8 @@ const members = allMembers.filter(m => config.preview || !m.draft);
 const published = allMembers.filter(m => !m.draft);
 const $ = id => document.getElementById(id);
 const colors = ['#6b4c97', '#386976', '#80566c', '#675579', '#55766d', '#87636b', '#4b6986', '#655294', '#816849'];
-const LIVE_URL = 'https://raw.githubusercontent.com/psevdokaktus/altf4/live-data/live.json';
+const LIVE_URL = (window.ALT_F4_PROFILE_API || '').replace(/\/$/, '') + '/v1/live';
+const BACKUP_LIVE_URL = 'https://raw.githubusercontent.com/psevdokaktus/altf4/live-data/live.json';
 const MAX_AGE = 15 * 60 * 1000;
 const MOODS = {
   horror: { label: 'Хорроры', genres: ['Хорроры'] },
@@ -224,10 +225,17 @@ async function refreshLive() {
   if (liveInFlight || manualInFlight) return;
   liveInFlight = true;
   try {
-    const response = await fetch(LIVE_URL, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    const data = await response.json();
-    if (!data || !data.channels || typeof data.channels !== 'object' || Array.isArray(data.channels) || !fresh(data.updatedAt)) throw new Error('Invalid or stale snapshot');
+    let data;
+    for (const url of [LIVE_URL, BACKUP_LIVE_URL]) {
+      try {
+        const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const result = await response.json();
+        if (!result || !result.channels || typeof result.channels !== 'object' || Array.isArray(result.channels) || !fresh(result.updatedAt)) throw new Error('Invalid or stale snapshot');
+        data = result; break;
+      } catch { /* The other source may still have a recent snapshot. */ }
+    }
+    if (!data) throw new Error('Live snapshot unavailable');
     if (!snapshot || Date.parse(data.updatedAt) >= Date.parse(snapshot.updatedAt)) snapshot = data;
   } catch { if (snapshot && !fresh(snapshot.updatedAt)) snapshot = null; }
   finally { liveLoading = false; liveInFlight = false; render(); }
@@ -252,12 +260,17 @@ async function manualCheckLive() {
   if (!logins.length) return;
   manualInFlight = true; updateManualButtons(); manualFeedback('Проверяем эфиры Twitch…');
   try {
-    const { checkAll } = await import('./manual-status.mjs');
-    const { rows, known } = await checkAll(logins);
-    if (!known) { manualFeedback('Не удалось проверить эфиры. Попробуй позже.', true); return; }
-    const data = { updatedAt: new Date().toISOString(), channels: Object.fromEntries(rows), source: 'manual' };
+    const response = await fetch(LIVE_URL + '/refresh', {
+      method: 'POST', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+      signal: AbortSignal.timeout(25000)
+    });
+    if (!response.ok) throw new Error('Live status HTTP ' + response.status);
+    const data = await response.json();
+    if (!data || !data.channels || typeof data.channels !== 'object' || Array.isArray(data.channels) || !fresh(data.updatedAt)) throw new Error('Invalid live snapshot');
+    const known = logins.filter(login => ['live', 'offline'].includes(data.channels[login]?.status)).length;
     if (!snapshot || Date.parse(data.updatedAt) >= Date.parse(snapshot.updatedAt)) snapshot = data;
-    manualFeedback(known === logins.length ? 'Проверены все Twitch-каналы.' : 'Проверено ' + known + ' из ' + logins.length + ' каналов; остальные статусы недоступны.');
+    manualFeedback(data.refreshed === false ? 'Данные уже проверены недавно. Следующая проверка — через несколько минут.'
+      : known === logins.length ? 'Проверены все Twitch-каналы.' : 'Проверено ' + known + ' из ' + logins.length + ' каналов; остальные статусы недоступны.');
   } catch { manualFeedback('Не удалось проверить эфиры. Попробуй позже.', true); }
   finally {
     manualNextAt = Date.now() + 60000;
@@ -307,7 +320,7 @@ function setupProfile() {
   const channels = el('section', 'profile-panel'); channels.append(el('h2', '', 'Заходи на эфир'));
   const live = el('div', 'profile-live'); live.id = 'profileLive'; const links = el('div', 'profile-links'); links.id = 'profileLinks'; channels.append(live);
   if (twitchLogin(m)) {
-    const check = el('button', 'check-live profile-check', 'Проверить сейчас'); check.type = 'button'; check.dataset.manualCheck = ''; check.title = 'По нажатию проверка обращается к DecAPI с вашего устройства';
+    const check = el('button', 'check-live profile-check', 'Проверить сейчас'); check.type = 'button'; check.dataset.manualCheck = ''; check.title = 'По нажатию проверка обращается к сервису Alt+F4';
     check.addEventListener('click', manualCheckLive);
     const feedback = el('p', 'check-feedback'); feedback.id = 'profileCheckFeedback'; feedback.hidden = true; feedback.setAttribute('role', 'status');
     channels.append(check, feedback);
