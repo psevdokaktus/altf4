@@ -1,51 +1,55 @@
 {
-  "updatedAt": "2026-12-08T18:01:32.653593+00:00",
+  "updatedAt": "2026-12-08T18:27:22.312047+00:00",
   "channels": {
     "anyavishlive": {
       "status": "live",
-      "checkedAt": "2026-12-08T18:00:48.019991+00:00",
-      "uptime": "2 hours, 26 seconds",
+      "checkedAt": "2026-12-08T18:26:13.871640+00:00",
+      "uptime": "2 hours, 25 minutes, 52 seconds",
       "viewers": 10,
       "game": "RESIDENT EVIL: requiem"
     },
     "flegmagoo": {
       "status": "offline",
-      "checkedAt": "2026-12-08T18:00:47.272208+00:00"
+      "checkedAt": "2026-12-08T18:26:15.934811+00:00"
     },
     "foggyaries": {
       "status": "offline",
-      "checkedAt": "2026-12-08T18:00:50.536341+00:00"
+      "checkedAt": "2026-12-08T18:26:02.592167+00:00"
     },
     "foxevilblack": {
       "status": "live",
-      "checkedAt": "2026-12-08T18:01:02.498379+00:00",
-      "uptime": "30 minutes, 46 seconds",
-      "viewers": 8,
+      "checkedAt": "2026-12-08T18:26:03.925083+00:00",
+      "uptime": "55 minutes, 47 seconds",
+      "viewers": 6,
       "game": "Just Chatting"
     },
     "helga_hide": {
       "status": "offline",
-      "checkedAt": "2026-12-08T18:00:50.725780+00:00"
+      "checkedAt": "2026-12-08T18:26:22.925090+00:00"
+    },
+    "opentori": {
+      "status": "offline",
+      "checkedAt": "2026-12-08T18:26:14.405404+00:00"
     },
     "pendrrag0nx": {
       "status": "offline",
-      "checkedAt": "2026-12-08T18:00:53.404884+00:00"
+      "checkedAt": "2026-12-08T18:26:15.126430+00:00"
     },
     "psevdokaktus": {
       "status": "offline",
-      "checkedAt": "2026-12-08T18:01:15.183210+00:00"
+      "checkedAt": "2026-12-08T18:26:16.509483+00:00"
     },
     "tonespire": {
       "status": "offline",
-      "checkedAt": "2026-12-08T18:01:07.276259+00:00"
+      "checkedAt": "2026-12-08T18:26:31.294951+00:00"
     },
     "vladikradi": {
-      "status": "offline",
-      "checkedAt": "2026-12-08T18:01:02.718794+00:00"
+      "status": "unknown",
+      "checkedAt": "2026-12-08T18:26:51.723941+00:00"
     },
     "wdable": {
       "status": "offline",
-      "checkedAt": "2026-12-08T18:01:06.887436+00:00"
+      "checkedAt": "2026-12-08T18:26:42.000959+00:00"
     }
   },
   "source": "github-pages"
