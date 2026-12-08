@@ -1,11 +1,15 @@
 name: AltF4 Twitch status
 on:
   workflow_dispatch:
+  schedule:
+    # A same-origin backup when a visitor cannot reach Cloudflare.
+    - cron: '7,22,37,52 * * * *'
   push:
     branches: [main]
     paths: ['members.js', '.github/workflows/live.yml']
 permissions:
   contents: write
+  pages: write
 concurrency:
   group: altf4-live-status
   cancel-in-progress: false
@@ -17,6 +21,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main
+          fetch-depth: 0
       - name: Fetch Twitch statuses
         shell: bash
         run: |
@@ -106,22 +111,30 @@ jobs:
           with ThreadPoolExecutor(max_workers=3) as pool:
               statuses = dict(pool.map(check, sorted(channels)))
               list(pool.map(details, [login for login, row in statuses.items() if row['status'] == 'live']))
-          payload = {'updatedAt': utc_now(), 'channels': statuses}
+          if not any(row['status'] in ('live', 'offline') for row in statuses.values()):
+              raise RuntimeError('No confirmed Twitch status; keep the previous published snapshot')
+          payload = {'updatedAt': utc_now(), 'channels': statuses, 'source': 'github-pages'}
           Path('/tmp/altf4-live.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           print(f'Checked {len(channels)} channels; live: {sum(v["status"] == "live" for v in statuses.values())}; unknown: {sum(v["status"] == "unknown" for v in statuses.values())}')
           PY
-      - name: Publish status snapshot to separate branch
+      - name: Publish backup on the site origin
         shell: bash
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if git ls-remote --exit-code --heads origin live-data; then
-            git fetch --depth=1 origin refs/heads/live-data
-            git switch -C live-data FETCH_HEAD
-          else
-            git switch --orphan live-data
-          fi
           cp /tmp/altf4-live.json live.json
           git add live.json
-          git commit -m 'Update Twitch status snapshot'
-          git push origin HEAD:refs/heads/live-data
+          git commit -m 'Update site Twitch status backup'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - name: Rebuild GitHub Pages with the backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent
