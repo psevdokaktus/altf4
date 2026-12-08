@@ -1,41 +1,51 @@
 {
-  "updatedAt": "2026-12-08T09:34:49.287021+00:00",
+  "updatedAt": "2026-12-08T18:01:32.653593+00:00",
   "channels": {
     "anyavishlive": {
-      "status": "offline",
-      "checkedAt": "2026-12-08T09:34:39.999716+00:00"
+      "status": "live",
+      "checkedAt": "2026-12-08T18:00:48.019991+00:00",
+      "uptime": "2 hours, 26 seconds",
+      "viewers": 10,
+      "game": "RESIDENT EVIL: requiem"
     },
     "flegmagoo": {
       "status": "offline",
-      "checkedAt": "2026-12-08T09:34:40.887150+00:00"
+      "checkedAt": "2026-12-08T18:00:47.272208+00:00"
+    },
+    "foggyaries": {
+      "status": "offline",
+      "checkedAt": "2026-12-08T18:00:50.536341+00:00"
     },
     "foxevilblack": {
-      "status": "offline",
-      "checkedAt": "2026-12-08T09:34:42.093502+00:00"
+      "status": "live",
+      "checkedAt": "2026-12-08T18:01:02.498379+00:00",
+      "uptime": "30 minutes, 46 seconds",
+      "viewers": 8,
+      "game": "Just Chatting"
     },
     "helga_hide": {
       "status": "offline",
-      "checkedAt": "2026-12-08T09:34:43.288461+00:00"
+      "checkedAt": "2026-12-08T18:00:50.725780+00:00"
     },
     "pendrrag0nx": {
       "status": "offline",
-      "checkedAt": "2026-12-08T09:34:44.490227+00:00"
+      "checkedAt": "2026-12-08T18:00:53.404884+00:00"
     },
     "psevdokaktus": {
       "status": "offline",
-      "checkedAt": "2026-12-08T09:34:45.692499+00:00"
+      "checkedAt": "2026-12-08T18:01:15.183210+00:00"
     },
     "tonespire": {
       "status": "offline",
-      "checkedAt": "2026-12-08T09:34:46.887495+00:00"
+      "checkedAt": "2026-12-08T18:01:07.276259+00:00"
     },
     "vladikradi": {
       "status": "offline",
-      "checkedAt": "2026-12-08T09:34:48.085407+00:00"
+      "checkedAt": "2026-12-08T18:01:02.718794+00:00"
     },
     "wdable": {
       "status": "offline",
-      "checkedAt": "2026-12-08T09:34:49.286602+00:00"
+      "checkedAt": "2026-12-08T18:01:06.887436+00:00"
     }
   },
   "source": "github-pages"
