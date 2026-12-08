@@ -1,47 +1,41 @@
 {
-  "updatedAt": "2026-12-07T16:21:11.187148+00:00",
+  "updatedAt": "2026-12-08T05:13:39.581950+00:00",
   "channels": {
     "anyavishlive": {
-      "status": "live",
-      "checkedAt": "2026-12-07T16:20:56.695775+00:00",
-      "uptime": "23 minutes, 15 seconds",
-      "viewers": 10,
-      "game": "Resident Evil Village"
+      "status": "offline",
+      "checkedAt": "2026-12-08T05:13:29.982089+00:00"
     },
     "flegmagoo": {
       "status": "offline",
-      "checkedAt": "2026-12-07T16:20:57.900748+00:00"
+      "checkedAt": "2026-12-08T05:13:31.166195+00:00"
     },
     "foxevilblack": {
       "status": "offline",
-      "checkedAt": "2026-12-07T16:20:59.027804+00:00"
+      "checkedAt": "2026-12-08T05:13:32.359711+00:00"
     },
     "helga_hide": {
       "status": "offline",
-      "checkedAt": "2026-12-07T16:21:01.324407+00:00"
+      "checkedAt": "2026-12-08T05:13:33.602210+00:00"
     },
     "pendrrag0nx": {
       "status": "offline",
-      "checkedAt": "2026-12-07T16:21:01.450633+00:00"
+      "checkedAt": "2026-12-08T05:13:34.780954+00:00"
     },
     "psevdokaktus": {
       "status": "offline",
-      "checkedAt": "2026-12-07T16:21:02.690314+00:00"
+      "checkedAt": "2026-12-08T05:13:35.958550+00:00"
     },
     "tonespire": {
-      "status": "live",
-      "checkedAt": "2026-12-07T16:21:03.975589+00:00",
-      "uptime": "3 hours, 14 minutes, 45 seconds",
-      "viewers": 4,
-      "game": "Frostpunk"
+      "status": "offline",
+      "checkedAt": "2026-12-08T05:13:37.155942+00:00"
     },
     "vladikradi": {
       "status": "offline",
-      "checkedAt": "2026-12-07T16:21:05.231095+00:00"
+      "checkedAt": "2026-12-08T05:13:38.435289+00:00"
     },
     "wdable": {
       "status": "offline",
-      "checkedAt": "2026-12-07T16:21:06.255543+00:00"
+      "checkedAt": "2026-12-08T05:13:39.581276+00:00"
     }
   }
 }
