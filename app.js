@@ -67,10 +67,46 @@ function image(src, cls = '') {
   const img = el('img', cls); img.src = src; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
   img.addEventListener('error', () => img.remove(), { once: true }); return img;
 }
+const portraits = new Map();
+function portrait(m, cls = '') {
+  const fallback = safeImage(m.avatar), custom = portraits.get(m.name);
+  if (!custom) return fallback ? image(fallback, cls) : null;
+  const photo = el('img', cls);
+  photo.alt = ''; photo.loading = 'lazy'; photo.decoding = 'async';
+  photo.addEventListener('error', () => {
+    if (fallback) photo.replaceWith(image(fallback, cls));
+    else photo.remove();
+  }, { once: true });
+  photo.src = custom;
+  return photo;
+}
+async function loadPortraits() {
+  if (profileMode || !window.ALT_F4_PROFILE_API) return;
+  try {
+    const base = new URL(window.ALT_F4_PROFILE_API).origin + '/v1/';
+    const response = await fetchTimed(base + 'avatars', { credentials: 'omit' }, 6000);
+    if (!response.ok) return;
+    const revisions = await response.json();
+    if (!revisions || typeof revisions !== 'object' || Array.isArray(revisions)) return;
+    let changed = false;
+    for (const m of published) {
+      const version = revisions[m.name];
+      const src = Number.isSafeInteger(version) ? base + 'image/' + encodeURIComponent(m.name) + '/avatar?v=' + version : undefined;
+      if (src === portraits.get(m.name)) continue;
+      if (src) portraits.set(m.name, src);
+      else portraits.delete(m.name);
+      changed = true;
+    }
+    if (changed) {
+      $('heroAvatars').replaceChildren(...published.slice(0, 4).map(m => avatar(m)));
+      render();
+    }
+  } catch { /* Local portraits remain available without the profile service. */ }
+}
 function avatar(m, cls = '') {
   const node = el('span', 'avatar ' + cls, m.name.slice(0, 2).toUpperCase());
   node.style.setProperty('--member-color', color(m));
-  const src = safeImage(m.avatar); if (src) node.append(image(src));
+  const photo = portrait(m); if (photo) node.append(photo);
   return node;
 }
 function profileHref(m) { return '?streamer=' + encodeURIComponent(m.name); }
@@ -135,7 +171,7 @@ function replaceWhenChanged(node, signature, build) {
   node.replaceChildren(...build()); signatures.set(node, signature);
   if (key) Array.from(node.querySelectorAll('[data-focus-key]')).find(x => x.dataset.focusKey === key)?.focus({ preventScroll: true });
 }
-function stateSignature(list) { return list.map(m => { const s = stream(m); return [m.name, s?.status, s?.game, s?.viewers, liveLoading]; }); }
+function stateSignature(list) { return list.map(m => { const s = stream(m); return [m.name, portraits.get(m.name), s?.status, s?.game, s?.viewers, liveLoading]; }); }
 
 function airCard(m, live) {
   const twitch = (m.links || []).find(l => twitchLogin({ links: [l] }));
@@ -175,7 +211,7 @@ function makeCard(m) {
   const card = el('article', 'member' + (live ? ' is-live' : '')); card.style.setProperty('--member-color', color(m));
   const visual = el(m.draft ? 'div' : 'a', 'card-visual');
   if (!m.draft) { visual.href = profileHref(m); visual.setAttribute('aria-label', 'Открыть профиль ' + m.name); visual.dataset.focusKey = 'avatar-' + m.name; }
-  const src = safeImage(m.avatar); if (src) visual.append(image(src, 'backdrop'));
+  const backdrop = portrait(m, 'backdrop'); if (backdrop) visual.append(backdrop);
   const badge = el('span', 'card-status'); badge.append(statusNode(m));
   const watermark = el('span', 'card-watermark', 'ALT+F4'); watermark.setAttribute('aria-hidden', 'true');
   visual.append(watermark, avatar(m), badge); card.append(visual);
@@ -300,9 +336,9 @@ async function manualCheckLive() {
 
 async function loadProfileAppearance(member) {
   try {
-    const { fetchMemberTheme, applyTheme } = await import('./profile-theme.mjs');
+    const { fetchMemberTheme, applyTheme } = await import('./profile-theme.mjs?v=studio2');
     const result = await fetchMemberTheme(member.name);
-    if (result && profileMember === member) applyTheme($('profile'), result.theme, result.images);
+    if (result && profileMember === member) applyTheme($('profile'), result.theme, result.images, { ...member, avatar: safeImage(member.avatar) });
   } catch { /* Customization is optional; basic profiles still work. */ }
 }
 
@@ -317,6 +353,9 @@ function setupProfile() {
     const link = el('a', 'button primary', 'Вернуться в каталог'); link.href = './index.html#streamers'; err.append(link); root.append(err); return;
   }
   const m = profileMember; document.title = m.name + ' — стример ALT+F4';
+  const edit = el('a', 'profile-edit', 'Оформить свою страницу');
+  edit.href = './editor.html';
+  const tools = el('div', 'profile-tools'); tools.append(back, edit); root.append(tools);
   document.querySelector('meta[name="description"]').content = (m.description || m.name + ' — участник Alt+F4').slice(0, 180);
   const hero = el('section', 'profile-hero'); hero.append(el('div', 'profile-banner'));
   const header = el('div', 'profile-header'); header.append(avatar(m));
@@ -334,7 +373,10 @@ function setupProfile() {
   });
   share.append(button, message); header.append(identity, share); hero.append(header); root.append(hero);
   const grid = el('div', 'profile-grid'), bio = el('section', 'profile-panel'); bio.append(el('h2', '', 'Знакомься'), el('p', 'profile-desc', m.description || 'Описание пока не добавлено.'));
-  if (m.games?.length) { bio.append(el('h2', '', 'Во что играю')); const games = el('div', 'profile-games'); m.games.forEach(g => games.append(el('span', 'profile-game', g))); bio.append(games); }
+  const gamesTitle = el('h2', '', 'Во что играю'), games = el('div', 'profile-games');
+  gamesTitle.hidden = games.hidden = !m.games?.length;
+  (m.games || []).forEach(g => games.append(el('span', 'profile-game', g)));
+  bio.append(gamesTitle, games);
   if (m.genres?.length) { bio.append(el('h2', '', 'Что найдёшь на канале')); const tags = el('div', 'tags'); m.genres.forEach(g => tags.append(el('span', 'tag', g))); bio.append(tags); }
   const channels = el('section', 'profile-panel'); channels.append(el('h2', '', 'Заходи на эфир'));
   const live = el('div', 'profile-live'); live.id = 'profileLive'; const links = el('div', 'profile-links'); links.id = 'profileLinks'; channels.append(live);
@@ -400,6 +442,9 @@ $('menuToggle').addEventListener('click', () => {
 $('mobileNav').querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mobileNav').hidden) { closeMenu(); $('menuToggle').focus(); } });
 drawFilters(); if (profileMode) setupProfile(); render(); refreshLive();
+loadPortraits();
 setInterval(refreshLive, 120000);
 // Re-evaluate freshness after returning to a suspended tab, before the next fetch.
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); refreshLive(); } });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { render(); refreshLive(); loadPortraits(); }
+});

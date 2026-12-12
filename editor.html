@@ -5,53 +5,157 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#101016">
-  <title>Оформить свою страницу — ALT+F4</title>
+  <title>Редактор профиля — ALT+F4</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="profile.css?v=studio2">
+  <link rel="stylesheet" href="editor.css?v=studio2">
   <script src="profile-config.js" defer></script>
   <script src="members.js" defer></script>
-  <script src="editor.mjs" type="module"></script>
+  <script src="editor.mjs?v=studio2" type="module"></script>
 </head>
 <body>
-  <header class="top"><div class="wrap nav"><a class="brand" href="./index.html" aria-label="Alt+F4, главная"><span class="brand-mark" aria-hidden="true">A+</span><span>ALT<span class="brand-plus">+</span>F4</span></a><a href="./index.html#streamers">К стримерам ↗</a></div></header>
-  <main class="wrap editor-page">
-    <p class="eyebrow">ТВОЯ СТРАНИЦА / ТВОЙ ХАРАКТЕР</p>
-    <h1>Оформи свой уголок в Alt+F4</h1>
-    <p class="editor-intro">Выбери цвет и добавь свои изображения. Изменения появятся на твоей странице без ожидания администратора.</p>
-    <p id="status" class="editor-status" role="status" aria-live="polite"></p>
-    <form id="loginForm" class="editor-box login-box">
-      <label for="code">Личный код доступа</label>
-      <input id="code" type="password" autocomplete="off" required placeholder="Код, который выдал Псевдокактус">
-      <button class="button primary" type="submit">Открыть редактор</button>
-      <p class="editor-note">Не пересылай свой код другим. Он даёт право менять оформление твоей страницы.</p>
-    </form>
-    <div id="editor" hidden>
-      <div class="editor-toolbar"><strong id="memberName"></strong><div><a id="viewProfile" href="./index.html">Открыть страницу ↗</a><button type="button" class="editor-logout" id="logout">Выйти</button></div></div>
-      <div class="editor-columns">
-        <div class="editor-controls">
-          <form id="themeForm" class="editor-box">
-            <h2>Стиль</h2>
-            <label for="accent">Акцентный цвет</label><input id="accent" type="color" value="#ceff63">
-            <label for="tagline">Твоя короткая фраза</label><textarea id="tagline" rows="3" maxlength="130" placeholder="Пару слов для зрителя"></textarea>
-            <label for="bannerPosition">Положение баннера</label><select id="bannerPosition"><option value="center">По центру</option><option value="top">Верх изображения</option><option value="bottom">Низ изображения</option></select>
-            <label for="stickerPosition">Где разместить декор</label><select id="stickerPosition"><option value="right">Справа</option><option value="left">Слева</option></select>
-            <button type="submit" class="button primary">Сохранить стиль</button>
-          </form>
-          <section class="editor-box" aria-labelledby="imagesTitle"><h2 id="imagesTitle">Свои изображения</h2><p class="editor-note">Форматы PNG, JPG, WebP. Мы уменьшим картинку и уберём встроенные метаданные перед загрузкой.</p>
-            <div class="image-row" data-slot="banner"><label for="bannerFile">Баннер страницы</label><input type="file" id="bannerFile" accept="image/png,image/jpeg,image/webp"><button type="button" class="editor-remove" data-remove="banner">Убрать баннер</button></div>
-            <div class="image-row" data-slot="background"><label for="backgroundFile">Фон страницы</label><input type="file" id="backgroundFile" accept="image/png,image/jpeg,image/webp"><button type="button" class="editor-remove" data-remove="background">Убрать фон</button></div>
-            <div class="image-row" data-slot="sticker"><label for="stickerFile">Декор с прозрачным фоном</label><input type="file" id="stickerFile" accept="image/png,image/jpeg,image/webp"><button type="button" class="editor-remove" data-remove="sticker">Убрать декор</button></div>
-            <p class="editor-note">Публикуй изображения, которыми имеешь право пользоваться. Баннер лучше делать широким, декор — в PNG с прозрачностью.</p>
-          </section>
-        </div>
-        <section class="editor-preview" aria-labelledby="previewTitle"><h2 id="previewTitle">Как выглядит твоя страница</h2>
-          <div class="profile-wrap" id="preview"><section class="profile-hero"><div class="profile-banner"></div><div class="profile-header"><div class="profile-identity"><p class="eyebrow">В ТВОЕЙ КОМПАНИИ / ALT+F4</p><h3 id="previewName"></h3><p>Участник</p></div></div></section><div class="profile-panel editor-sample"><h2>Знакомься</h2><p>Твой контент остаётся на своей странице, а оформление добавляет ему характер.</p></div></div>
-          <p class="editor-note">Здесь показано оформление. Открой свою страницу, чтобы увидеть его вместе с описанием и ссылками.</p>
+  <header class="top"><div class="wrap nav">
+    <a class="brand" href="./index.html" aria-label="Alt+F4, главная"><span class="brand-mark" aria-hidden="true">A+</span><span>ALT<span class="brand-plus">+</span>F4</span></a>
+    <a class="return" href="./index.html#streamers">К стримерам <span aria-hidden="true">→</span></a>
+  </div></header>
+  <main class="wrap studio">
+    <section class="welcome" id="welcome">
+      <form id="loginForm">
+        <p class="eyebrow">РЕДАКТОР ПРОФИЛЯ</p>
+        <h1>Твоя страница.<br><span class="accent">Твой стиль.</span></h1>
+        <p>Обнови аватарку, расскажи о себе и оформи страницу так, чтобы зрители узнали тебя с первого взгляда.</p>
+        <label for="code">Личный код доступа</label>
+        <input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="Вставь свой код">
+        <button class="button primary" id="login" type="submit">Открыть редактор <span aria-hidden="true">→</span></button>
+        <p class="note" id="loginStatus" role="status">Код выдаёт Псевдокактус. Он даёт доступ только к твоему профилю.</p>
+      </form>
+      <div class="poster" aria-hidden="true">
+        <div class="poster-card"><div class="poster-art"></div><div class="poster-body">
+          <span class="poster-logo">A+</span><b>ALT<span class="accent">+</span>F4</b>
+          <div class="poster-palette"><i></i><i></i><i></i><i></i><i></i></div>
+        </div></div>
+        <svg viewBox="0 0 100 100"><path d="M50 1Q54 46 99 50Q54 54 50 99Q46 54 1 50Q46 46 50 1Z"/></svg>
+      </div>
+    </section>
+    <section id="editor" hidden>
+      <div class="studio-head">
+        <div><p class="eyebrow">РЕДАКТОР ПРОФИЛЯ</p><h1 id="memberName"></h1></div>
+        <div class="studio-links"><a id="viewProfile" href="./index.html" target="_blank" rel="noopener">Открыть страницу <span aria-hidden="true">↗</span></a><button type="button" class="plain" id="logout">Выйти</button></div>
+      </div>
+      <div class="studio-grid">
+        <form id="themeForm">
+          <fieldset id="fields">
+            <div class="switch tabs" role="group" aria-label="Настройки">
+              <button type="button" data-tab="identity" aria-pressed="true" aria-controls="identity">Профиль</button>
+              <button type="button" data-tab="style" aria-pressed="false" aria-controls="style">Стиль</button>
+              <button type="button" data-tab="art" aria-pressed="false" aria-controls="art">Картинки</button>
+            </div>
+            <section id="identity" class="settings">
+              <h2>Аватарка</h2>
+              <div class="avatar-edit">
+                <span class="avatar" id="editPhoto"></span>
+                <div><button type="button" class="button glass" data-choose="avatar">Выбрать фото</button>
+                  <input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp" aria-label="Фото для аватарки" hidden>
+                  <button type="button" class="plain remove" data-remove="avatar">Вернуть исходную</button></div>
+              </div>
+              <p class="note">Видна в каталоге, в списке эфиров и на странице. После выбора фото настрой кадр.</p>
+              <div class="divider"></div>
+              <label for="tagline">Фраза под ником <small id="taglineCount"></small></label>
+              <input type="text" id="tagline" maxlength="130" placeholder="Ещё один каток и спать">
+              <label for="bio">О себе <small id="bioCount"></small></label>
+              <textarea rows="4" id="bio" maxlength="500" placeholder="Чем запоминаются твои эфиры?"></textarea>
+              <label for="games">Во что играю</label>
+              <textarea id="games" rows="3" placeholder="По одной игре в строке"></textarea>
+              <p class="note">До 8 игр, каждая с новой строки. Если оставить «О себе» или список игр пустыми, на странице появятся данные из каталога.</p>
+            </section>
+            <section id="style" class="settings" hidden>
+              <h2>Палитра</h2>
+              <div id="palettes" role="group" aria-label="Готовые палитры"></div>
+              <label class="color-field" for="accent">Цвет акцента <span id="accentHex"></span><input id="accent" type="color" value="#ceff63"></label>
+              <div class="divider"></div>
+              <div class="pair">
+                <label>Аватарка<select id="shape"><option value="soft">Скруглённая</option><option value="circle">Круглая</option><option value="square">Квадратная</option></select></label>
+                <label>Рамка<select id="frame"><option value="classic">Классика</option><option value="accent">Цветная</option><option value="glow">Свечение</option></select></label>
+              </div>
+              <label for="font">Шрифт ника</label>
+              <select id="font"><option value="classic">Обычный</option><option value="wide">Широкий</option><option value="mono">Моноширинный</option></select>
+              <div class="pair">
+                <label>Узор фона<select id="pattern"><option value="none">Без узора</option><option value="grid">Сетка</option><option value="dots">Точки</option><option value="stripes">Полосы</option></select></label>
+                <label>Блоки<select id="panel"><option value="solid">Плотные</option><option value="glass">Стекло</option></select></label>
+              </div>
+              <p class="note">Форма, рамка и цвета меняются на личной странице. У карточек в каталоге общий стиль.</p>
+              <button class="plain" id="defaults" type="button">Вернуть стандартный стиль</button>
+            </section>
+            <section id="art" class="settings" hidden>
+              <h2>Баннер</h2>
+              <div class="image-row" data-row="banner"></div>
+              <div class="pair">
+                <label>Положение<select id="bannerPosition"><option value="top">Верх</option><option value="center">Центр</option><option value="bottom">Низ</option></select></label>
+                <label>Высота<select id="bannerSize"><option value="small">Компактная</option><option value="medium">Обычная</option><option value="large">Большая</option></select></label>
+              </div>
+              <div class="divider"></div>
+              <h2>Фон страницы</h2>
+              <div class="image-row" data-row="background"></div>
+              <label for="shade">Затемнение картинки <small id="shadeValue"></small></label>
+              <input id="shade" type="range" min="35" max="95" value="85">
+              <div class="divider"></div>
+              <h2>Декор</h2>
+              <div class="image-row" data-row="sticker"></div>
+              <div class="pair">
+                <label>Положение<select id="stickerPosition"><option value="right">Справа</option><option value="left">Слева</option></select></label>
+                <label>Размер<select id="stickerSize"><option value="small">Маленький</option><option value="medium">Средний</option><option value="large">Большой</option></select></label>
+              </div>
+              <p class="note">Для декора подойдёт PNG с прозрачным фоном. Для всех картинок можно выбрать JPG, PNG или WebP до 15 МБ.</p>
+            </section>
+          </fieldset>
+        </form>
+        <section class="studio-preview" id="previewSection">
+          <div class="preview-head"><h2>Предпросмотр</h2>
+            <div class="switch" role="group" aria-label="Режим предпросмотра">
+              <button type="button" data-mode="preview" aria-pressed="true">Страница</button>
+              <button type="button" data-mode="previewCard" aria-pressed="false">Карточка</button>
+            </div>
+          </div>
+          <div class="profile-wrap" id="preview">
+            <section class="profile-hero">
+              <div class="profile-banner"></div>
+              <div class="profile-header"><span class="avatar"></span><div class="profile-identity">
+                <p class="eyebrow">В ТВОЕЙ КОМПАНИИ / ALT+F4</p><h3 id="previewName"></h3><p id="previewRole"></p>
+              </div></div>
+            </section>
+            <div class="profile-grid"><div class="profile-panel">
+              <h2>Знакомься</h2><p class="profile-desc"></p><h2>Во что играю</h2><div class="profile-games"></div>
+              <h2 id="genreTitle">Что найдёшь на канале</h2><div class="tags" id="previewGenres"></div>
+            </div><div class="profile-panel"><h2>Заходи на эфир</h2><div id="channels" class="profile-links"></div></div></div>
+          </div>
+          <div id="previewCard" hidden>
+            <article class="member">
+              <div class="card-visual"><span class="card-watermark">ALT+F4</span><span class="avatar"></span></div>
+              <div class="bodycard"><div class="identity-line"><h3 id="cardName"></h3><span class="role" id="cardRole"></span></div>
+                <p class="description" id="cardDescription"></p><div class="tags" id="cardGenres"></div>
+              </div>
+            </article>
+            <p class="note">В каталоге изменится аватарка. Описание и игры из редактора видны в личном профиле.</p>
+          </div>
         </section>
       </div>
-    </div>
+      <div class="save-bar">
+        <p id="status" role="status" aria-live="polite"></p>
+        <button type="button" id="undo" class="plain" disabled>Отменить правки</button>
+        <a class="jump" href="#previewSection">Смотреть</a>
+        <button type="submit" class="button primary" id="save" form="themeForm" disabled>Сохранить</button>
+      </div>
+    </section>
+    <dialog id="crop" aria-labelledby="cropHeading">
+      <h2 id="cropHeading">Выбери кадр</h2>
+      <p class="note">Передвигай фото пальцем или мышью. Ползунком можно приблизить кадр.</p>
+      <canvas id="cropView" width="512" height="512" tabindex="0" aria-label="Кадр аватарки. Для перемещения используй клавиши со стрелками."></canvas>
+      <label for="zoom">Масштаб <small id="scaleValue"></small></label>
+      <input type="range" min="100" max="400" value="100" id="zoom">
+      <div class="crop-actions"><button type="button" id="cancelCrop" class="plain">Отмена</button><button class="button primary" id="useCrop" type="button">Применить</button></div>
+    </dialog>
+    <noscript><p>Для редактора нужен JavaScript. Включи его в браузере и обнови страницу.</p></noscript>
   </main>
-  <footer><div class="wrap foot"><a class="brand" href="./index.html">ALT<span class="brand-plus">+</span>F4</a><span>Хорошая игра — только начало.</span></div></footer>
 </body>
 </html>

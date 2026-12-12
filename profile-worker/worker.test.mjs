@@ -2,12 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import worker, { collectLive, handle, isWebp, liveChannels, validateTheme } from './worker.mjs';
+import { normalizeTheme, validTheme } from '../profile-theme.mjs';
 
 const codeAlice = 'A'.repeat(43), codeBob = 'B'.repeat(43);
 const digest = value => createHash('sha256').update(value).digest('hex');
 const theme = { accent: '#aabbcc', tagline: 'Знакомься со мной!', bannerPosition: 'center', stickerPosition: 'left' };
 function fixtures() {
   const contents = new Map();
+  const metadata = new Map();
   const env = {
     PROFILE_CODES: JSON.stringify({ [digest(codeAlice)]: 'Alice', [digest(codeBob)]: 'Bob' }),
     ALLOWED_ORIGINS: 'https://psevdokaktus.github.io',
@@ -19,8 +21,12 @@ function fixtures() {
         if (format === 'arrayBuffer') return value instanceof ArrayBuffer ? value : value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength);
         return value;
       },
-      async put(key, value) { contents.set(key, value); },
-      async delete(key) { contents.delete(key); }
+      async put(key, value, options) { contents.set(key, value); metadata.set(key, options?.metadata); },
+      async delete(key) { contents.delete(key); metadata.delete(key); },
+      async list({ prefix }) {
+        return { list_complete: true, keys: [...contents.keys()].filter(key => key.startsWith(prefix))
+          .map(name => ({ name, metadata: metadata.get(name) })) };
+      }
     }
   };
   async function send(path, method = 'GET', code = '', body = undefined, type = 'application/json', origin = env.ALLOWED_ORIGINS) {
@@ -69,6 +75,49 @@ test('only bounded WebP is published and only the owner can remove it', async ()
   assert.equal(contents.has('image:Alice:banner'), true);
   assert.equal((await send('image/banner', 'DELETE', codeAlice)).status, 200);
   assert.equal(contents.has('image:Alice:banner'), false);
+});
+
+test('avatar upload, public index, and reset are isolated by the existing member code', async () => {
+  const { contents, send } = fixtures();
+  const img = Buffer.from('UklGRigAAABXRUJQVlA4IBwAAABQAQCdASoQABAAAUAmJZwABAAAAP77wSvMKQAA', 'base64');
+  contents.set('theme:Bob', JSON.stringify(theme));
+  assert.deepEqual(await (await send('avatars')).json(), {});
+  assert.equal((await send('image/avatar', 'PUT', '', img, 'image/webp')).status, 401);
+  assert.equal((await send('image/Bob/avatar', 'PUT', codeAlice, img, 'image/webp')).status, 404);
+  assert.equal((await send('image/avatar', 'PUT', codeAlice, img, 'image/webp')).status, 200);
+  const revisions = await (await send('avatars')).json();
+  assert.deepEqual(Object.keys(revisions), ['Alice']);
+  assert.ok(Number.isSafeInteger(revisions.Alice));
+  const publicImage = await send('image/Alice/avatar');
+  assert.equal(publicImage.headers.get('Content-Type'), 'image/webp');
+  assert.deepEqual(Buffer.from(await publicImage.arrayBuffer()), img);
+  const wide = Buffer.from(img); wide.writeUInt16LE(2000, 26);
+  assert.equal((await send('image/avatar', 'PUT', codeAlice, wide, 'image/webp')).status, 400);
+  assert.equal((await send('image/avatar', 'PUT', codeAlice, new Uint8Array(256001), 'image/webp')).status, 413);
+  assert.equal((await send('image/avatar', 'DELETE', codeBob)).status, 200);
+  assert.equal((await send('image/Alice/avatar')).status, 200);
+  assert.equal((await send('image/avatar', 'DELETE', codeAlice)).status, 200);
+  assert.equal((await send('image/Alice/avatar')).status, 404);
+  assert.deepEqual(await (await send('avatars')).json(), {});
+});
+
+test('legacy themes remain readable and the new editor and API agree on safe profile fields', async () => {
+  const { contents, send } = fixtures();
+  contents.set('theme:Alice', JSON.stringify(theme));
+  const me = await (await send('me', 'GET', codeAlice)).json();
+  assert.equal(me.editorVersion, 2);
+  assert.equal(normalizeTheme(me.theme).tagline, theme.tagline);
+  const style = { ...normalizeTheme(me.theme), scheme: 'forest', pattern: 'grid', frame: 'glow', shape: 'circle',
+    font: 'wide', bannerSize: 'large', stickerSize: 'small', panel: 'glass', shade: 45,
+    bio: 'О себе\nВторая строка', games: ['Portal', 'Hades'] };
+  assert.ok(validTheme(style));
+  assert.equal((await send('theme', 'PUT', codeAlice, JSON.stringify({ ...style, role: 'owner', name: 'Bob' }))).status, 200);
+  assert.deepEqual(await (await send('theme/Alice')).json(), style);
+  for (const bad of [{ shape: 'url(x)' }, { scheme: 'custom' }, { font: 'bad' }, { shade: 0 }, { shade: '50' },
+    { bio: 'я'.repeat(501) }, { games: ['a'.repeat(49)] }, { games: Array(9).fill('game') }, { games: [42] }]) {
+    assert.equal(validTheme({ ...style, ...bad }), false);
+    assert.equal(validateTheme({ ...style, ...bad }), null);
+  }
 });
 
 const catalog = 'window.ALT_F4 = ' + JSON.stringify({ members: [
