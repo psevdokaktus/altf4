@@ -2,9 +2,20 @@
 // PROFILE_CODES is a secret JSON object: { "sha256-of-private-code": "MemberName" }.
 const MEMBER_RE = /^[a-zA-Z0-9_]{1,32}$/;
 const CODE_RE = /^[a-zA-Z0-9_-]{43}$/;
-const SLOTS = new Set(['banner', 'background', 'sticker']);
+const SLOTS = new Set(['avatar', 'banner', 'background', 'sticker']);
+const MAX_AVATAR_BYTES = 256_000;
 const MAX_IMAGE_BYTES = 1_500_000;
 const MAX_THEME_BYTES = 4_096;
+const STYLE_OPTIONS = {
+  scheme: ['graphite', 'midnight', 'berry', 'forest', 'sunset'],
+  pattern: ['none', 'grid', 'dots', 'stripes'],
+  frame: ['classic', 'accent', 'glow'],
+  shape: ['soft', 'circle', 'square'],
+  font: ['classic', 'wide', 'mono'],
+  bannerSize: ['medium', 'small', 'large'],
+  stickerSize: ['medium', 'small', 'large'],
+  panel: ['solid', 'glass']
+};
 const IMAGE_TYPE = 'image/webp';
 const LIVE_KEY = 'live:snapshot';
 const LIVE_COOLDOWN = 5 * 60 * 1000; // DecAPI also caches uptime for about five minutes.
@@ -23,16 +34,77 @@ export function validateTheme(value) {
   if (typeof tagline !== 'string' || tagline.length > 130 || /[\u0000-\u001f\u007f]/.test(tagline)) return null;
   if (!['center', 'top', 'bottom'].includes(bannerPosition)) return null;
   if (!['left', 'right'].includes(stickerPosition)) return null;
-  return { accent: accent.toLowerCase(), tagline: tagline.trim(), bannerPosition, stickerPosition };
+  const result = { accent: accent.toLowerCase(), tagline: tagline.trim(), bannerPosition, stickerPosition };
+  for (const [key, choices] of Object.entries(STYLE_OPTIONS)) {
+    if (!Object.hasOwn(value, key)) continue;
+    if (!choices.includes(value[key])) return null;
+    result[key] = value[key];
+  }
+  if (Object.hasOwn(value, 'shade')) {
+    if (!Number.isInteger(value.shade) || value.shade < 35 || value.shade > 95) return null;
+    result.shade = value.shade;
+  }
+  if (Object.hasOwn(value, 'bio')) {
+    if (typeof value.bio !== 'string' || value.bio.length > 500 || /[\u0000-\u0009\u000b-\u001f\u007f]/.test(value.bio)) return null;
+    result.bio = value.bio.trim();
+  }
+  if (Object.hasOwn(value, 'games')) {
+    if (!Array.isArray(value.games) || value.games.length > 8 || value.games.some(game =>
+      typeof game !== 'string' || !game.trim() || game.length > 48 || /[\u0000-\u001f\u007f]/.test(game))) return null;
+    result.games = [...new Set(value.games.map(game => game.trim()))];
+  }
+  return result;
 }
 
-// Only a real WebP payload can be served as an uploaded image; SVG and HTML are never accepted.
+const imageKey = (member, slot) => slot === 'avatar' ? 'avatar:' + member : 'image:' + member + ':' + slot;
+
+// Only return public image revisions, never member access data. Each upload is one atomic KV write.
+let avatarCache;
+async function avatarIndex(store) {
+  if (avatarCache?.store === store && avatarCache.until > Date.now()) return avatarCache.revisions;
+  const revisions = Object.create(null);
+  let cursor;
+  do {
+    const page = await store.list({ prefix: 'avatar:', ...(cursor ? { cursor } : {}) });
+    for (const key of page.keys) {
+      const name = key.name.slice('avatar:'.length);
+      if (MEMBER_RE.test(name) && Number.isSafeInteger(key.metadata?.revision)) revisions[name] = key.metadata.revision;
+    }
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  avatarCache = { store, until: Date.now() + 30000, revisions };
+  return revisions;
+}
+
+// Check the container before serving uploads under a fixed image MIME type.
 export function isWebp(bytes) {
   if (bytes.length < 20 || bytes.length > MAX_IMAGE_BYTES) return false;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const label = (at, word) => [...word].every((character, i) => bytes[at + i] === character.charCodeAt(0));
   return label(0, 'RIFF') && label(8, 'WEBP') && view.getUint32(4, true) === bytes.length - 8 &&
     (label(12, 'VP8 ') || label(12, 'VP8L') || label(12, 'VP8X'));
+}
+
+function squareAvatar(bytes) {
+  if (bytes.length < 30) return false;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (view.getUint32(16, true) > bytes.length - 20) return false;
+  let width, height;
+  if (bytes[15] === 88) { // VP8X, no animation
+    if (bytes[20] & 2) return false;
+    width = 1 + view.getUint16(24, true) + (bytes[26] << 16);
+    height = 1 + view.getUint16(27, true) + (bytes[29] << 16);
+  } else if (bytes[15] === 76) { // VP8L
+    if (bytes[20] !== 47) return false;
+    const dimensions = view.getUint32(21, true);
+    width = 1 + (dimensions & 0x3fff);
+    height = 1 + ((dimensions >>> 14) & 0x3fff);
+  } else { // VP8
+    if (bytes[23] !== 157 || bytes[24] !== 1 || bytes[25] !== 42) return false;
+    width = view.getUint16(26, true) & 0x3fff;
+    height = view.getUint16(28, true) & 0x3fff;
+  }
+  return width > 0 && width === height && width <= 512;
 }
 
 async function boundedBody(request, limit) {
@@ -181,12 +253,15 @@ export async function handle(request, env, network = fetch) {
     catch { return json({ error: 'Проверка эфиров временно недоступна.' }, 503, headers); }
   }
 
+  if (request.method === 'GET' && path[1] === 'avatars' && path.length === 2) {
+    return json(await avatarIndex(env.PROFILES), 200, { ...headers, 'Cache-Control': 'public, max-age=30' });
+  }
   if (request.method === 'GET' && path[1] === 'theme' && path.length === 3 && MEMBER_RE.test(path[2])) {
     const stored = await env.PROFILES.get('theme:' + path[2], 'json');
     return stored ? json(stored, 200, { ...headers, 'Cache-Control': 'public, max-age=30' }) : json({ error: 'Оформление не найдено.' }, 404, headers);
   }
   if (request.method === 'GET' && path[1] === 'image' && path.length === 4 && MEMBER_RE.test(path[2]) && SLOTS.has(path[3])) {
-    const bytes = await env.PROFILES.get('image:' + path[2] + ':' + path[3], 'arrayBuffer');
+    const bytes = await env.PROFILES.get(imageKey(path[2], path[3]), 'arrayBuffer');
     if (!bytes) return json({ error: 'Картинка не найдена.' }, 404, headers);
     return new Response(bytes, { headers: { ...headers, 'Content-Type': IMAGE_TYPE,
       'Cache-Control': 'public, max-age=30', 'X-Content-Type-Options': 'nosniff',
@@ -198,7 +273,7 @@ export async function handle(request, env, network = fetch) {
   if (!member) return json({ error: 'Неверный код доступа.' }, 401, headers);
   if (request.method === 'GET' && path[1] === 'me' && path.length === 2) {
     const theme = await env.PROFILES.get('theme:' + member, 'json');
-    return json({ member, theme }, 200, headers);
+    return json({ member, theme, editorVersion: 2 }, 200, headers);
   }
   if (request.method === 'PUT' && path[1] === 'theme' && path.length === 2) {
     if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type') || '')) return json({ error: 'Нужен JSON.' }, 415, headers);
@@ -211,17 +286,23 @@ export async function handle(request, env, network = fetch) {
     return json({ member, theme }, 200, headers);
   }
   if (path[1] === 'image' && path.length === 3 && SLOTS.has(path[2])) {
-    const key = 'image:' + member + ':' + path[2];
+    const key = imageKey(member, path[2]);
+    const avatar = path[2] === 'avatar';
     if (request.method === 'DELETE') {
       await env.PROFILES.delete(key);
+      if (avatar) avatarCache = null;
       return json({ member, slot: path[2], deleted: true }, 200, headers);
     }
     if (request.method === 'PUT') {
       if (request.headers.get('Content-Type')?.toLowerCase() !== IMAGE_TYPE) return json({ error: 'Нужна картинка WebP.' }, 415, headers);
-      const bytes = await boundedBody(request, MAX_IMAGE_BYTES);
-      if (!bytes) return json({ error: 'Картинка больше 1,5 МБ.' }, 413, headers);
+      const bytes = await boundedBody(request, avatar ? MAX_AVATAR_BYTES : MAX_IMAGE_BYTES);
+      if (!bytes) return json({ error: avatar ? 'Аватар больше 256 КБ.' : 'Картинка больше 1,5 МБ.' }, 413, headers);
       if (!isWebp(bytes)) return json({ error: 'Неправильный файл WebP.' }, 400, headers);
-      await env.PROFILES.put(key, bytes.buffer);
+      if (avatar) {
+        if (!squareAvatar(bytes)) return json({ error: 'Нужен квадратный аватар до 512 × 512 пикселей.' }, 400, headers);
+        await env.PROFILES.put(key, bytes.buffer, { metadata: { revision: Date.now() } });
+        avatarCache = null;
+      } else await env.PROFILES.put(key, bytes.buffer);
       return json({ member, slot: path[2], saved: true }, 200, headers);
     }
   }
