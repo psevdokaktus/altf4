@@ -78,3 +78,108 @@
   .profile-themed .profile-tools{padding-inline:10px}
   .profile-themed[data-font="wide"] .profile-identity :is(h1,h3){font-size:1.65rem}
 }
+
+/* Same theme as the full profile, compact proportions for the catalogue and on-air row. */
+:is(.member,.air-card).profile-themed{
+  --mini-accent:#e5e1f4;--mini-accent:color-mix(in srgb,var(--profile-accent) 39%,white);
+  border-radius:var(--radius);background:var(--base);
+  border-color:color-mix(in srgb,var(--profile-accent) 16%,var(--line));
+  transform:none;box-shadow:none;transition:none
+}
+:is(.member,.air-card).profile-themed::before,:is(.member,.air-card).profile-themed::after{border-radius:inherit}
+:is(.member,.air-card).profile-themed[data-shape="circle"] .avatar{border-radius:50%}
+:is(.member,.air-card).profile-themed[data-shape="square"] .avatar{border-radius:4px}
+:is(.member,.air-card).profile-themed:is([data-frame="glow"],[data-frame="accent"]) .avatar{border:3px solid var(--profile-accent)}
+:is(.member,.air-card).profile-themed[data-frame="glow"] .avatar{box-shadow:0 0 17px color-mix(in srgb,var(--profile-accent) 65%,transparent)}
+:is(.member,.air-card).profile-themed[data-font="mono"] h3{font-family:ui-monospace,Consolas,monospace;letter-spacing:-.055em}
+:is(.member,.air-card).profile-themed[data-font="wide"] h3{font-family:var(--heading);font-size:1rem;line-height:1.35}
+.member.profile-themed{--mini-pad:20px;--mini-avatar:80px;--mini-height:115px;--sticker:64px}
+.member.profile-themed[data-banner-size="small"]{--mini-height:95px}
+.member.profile-themed[data-banner-size="large"]{--mini-height:145px}
+.member.profile-themed[data-sticker-size="small"]{--sticker:46px}
+.member.profile-themed[data-sticker-size="large"]{--sticker:78px}
+.member.is-live.profile-themed{border-color:#ceff6370}
+.member .card-visual{height:calc(var(--mini-height) + 48px);background:var(--tint)}
+.member .card-visual::before,.member .card-visual::after{content:none}
+.member .card-visual:focus-visible{outline-offset:-4px;border-radius:inherit}
+.member .mini-banner{
+  position:absolute;inset:0 0 48px;
+  background:linear-gradient(0deg,var(--tint),transparent 68%),var(--profile-banner-image) var(--profile-banner-position)/cover
+}
+.member .mini-sticker{
+  position:absolute;top:10px;right:12px;width:min(24%,var(--sticker));height:var(--sticker);object-fit:contain;object-position:top right;
+  filter:drop-shadow(0 3px 4px #0008);pointer-events:none
+}
+.member[data-sticker-position="left"] .mini-sticker{left:12px;right:auto;object-position:top left;max-height:calc(var(--mini-height) - 48px)}
+.member .card-visual .avatar{
+  left:var(--mini-pad);bottom:5px;height:var(--mini-avatar);width:var(--mini-avatar);border:4px solid var(--tint);border-radius:16px
+}
+.member .card-status{display:flex;top:8px;right:10px;padding:3px 7px;background:#0b0b14ed;backdrop-filter:none}
+.member .card-status .status{font-size:.6875rem;line-height:1.4}
+.member.has-mini-sticker[data-sticker-position="right"] .card-status{left:10px;right:auto}
+.member .bodycard{
+  padding:0 var(--mini-pad) 17px;background:var(--tint);
+  background:color-mix(in srgb,var(--tint) calc(var(--profile-opacity) - 4%),transparent)
+}
+.member .identity-line{
+  position:relative;margin-left:calc(var(--mini-avatar) + 13px);margin-top:-48px;min-height:48px;
+  flex-direction:column-reverse;align-items:flex-start;justify-content:center;gap:0;pointer-events:none
+}
+.member .identity-line a{pointer-events:auto}
+.member .identity-line h3{font-size:1.24rem;line-height:1.3;max-width:100%}
+.member .role{font-size:.64rem;letter-spacing:.07em;color:var(--mini-accent)}
+.member .description{line-height:1.55;min-height:4.65em;margin:12px 0 14px;overflow-wrap:anywhere;color:#d4d0df}
+.member .profile-tagline{display:block;color:var(--mini-accent);font-weight:600;line-height:1.55}
+.member .tags{margin-bottom:17px}
+.member .tag{
+  background:color-mix(in srgb,var(--profile-accent) 10%,#15151b);border-color:color-mix(in srgb,var(--profile-accent) 26%,transparent);
+  color:#f2eef5;border-radius:6px
+}
+.member .card-actions{gap:6px;flex-wrap:wrap;border-color:#ffffff20;padding-top:12px}
+.member .social-links{margin-left:auto;max-width:100%}
+.member .social-link{background:#12121b8c;color:#e3def2;width:36px;height:36px}
+.member .card-profile{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--mini-accent)}
+.member .card-profile::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.member .social-link:is(:hover,:focus-visible),.member h3 a:is(:hover,:focus-visible){color:var(--mini-accent);border-color:currentColor}
+.air-card.profile-themed::before{opacity:1;background:radial-gradient(ellipse at 98% 0%,var(--shine),transparent 85%),var(--base)}
+.air-card.profile-themed.has-mini-banner::before{
+  background:linear-gradient(100deg,#10101896,#101018e0 38%,#101018ae),var(--profile-banner-image) var(--profile-banner-position)/cover
+}
+.air-card.profile-themed .air-identity p{color:#dfdbea}
+.air-card.profile-themed .air-play{color:var(--mini-accent);background:#0b0b1480}
+.air-card.profile-themed .air-play svg:has(path + path){fill:none;stroke:currentColor;stroke-width:1.8}
+.air-card.profile-themed .status:not(.live){color:#e0d9eb}
+@media(min-width:851px) and (max-width:1080px),(min-width:601px) and (max-width:740px),(max-width:375px){
+  .member.profile-themed{--mini-pad:14px;--mini-avatar:66px}
+  .member .identity-line{margin-left:calc(var(--mini-avatar) + 9px)}
+  .member .identity-line h3,.member.profile-themed[data-font="wide"] h3{font-size:1rem}
+  .member .social-link{width:32px;height:34px}
+}
+@media(max-width:600px){
+  .member .description{min-height:0}
+  .member .social-link,.member .card-profile{min-height:40px}
+  .member .social-link{width:40px}
+}
+
+/* Feedback only on the chosen destination. No loops or hidden content on scroll. */
+:is(.member,.air-card).profile-themed:focus-within{border-color:var(--mini-accent)}
+@media(hover:hover) and (pointer:fine){
+  :is(.member,.air-card).profile-themed:hover{border-color:var(--mini-accent)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .member .mini-banner,.air-card .air-play,.member .card-profile::after{transition:transform 180ms cubic-bezier(.2,0,0,1)}
+  .air-card.profile-themed,.member .social-link,.member .card-profile{transition:transform 115ms ease-out}
+  .member .card-visual:focus-visible .mini-banner{transform:scale(1.035)}
+  .member .card-profile:focus-visible::after{transform:translateX(4px) rotate(45deg)}
+  .air-card.profile-themed:focus-visible .air-play{transform:translateX(3px)}
+  .air-card.profile-themed:active,.member .social-link:active,.member .card-profile:active{transform:scale(.97)}
+  .member .card-visual:active .mini-banner{transform:scale(1.025)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .member .card-visual:hover .mini-banner{transform:scale(1.035)}
+  .member .card-profile:hover::after{transform:translateX(4px) rotate(45deg)}
+  .air-card.profile-themed:hover .air-play{transform:translateX(3px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .button:hover,.mood:hover,.member:hover,.air-card:hover{transform:none}
+}

@@ -1,6 +1,9 @@
 (() => {
   'use strict';
 
+  // Empty until the separate bot and its forum topic have been verified.
+  const suggestionService = '';
+
   const $ = id => document.getElementById(id);
   const days = $('releaseDays');
   const menu = $('mobileNav');
@@ -134,6 +137,10 @@
     }
     days.replaceChildren(fragment);
     $('releaseNote').hidden = false;
+    if (suggestionService) {
+      import('./suggestions.mjs').then(({ mountSuggestions }) => mountSuggestions(days, suggestionService))
+        .catch(() => { /* An optional service must never block the release list. */ });
+    }
   }
 
   fetch('releases.json', { cache: 'no-store' })

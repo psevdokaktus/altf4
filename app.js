@@ -16,13 +16,24 @@ const MOODS = {
   coop: { label: 'Кооператив', genres: ['Кооператив'] },
   chat: { label: 'Общение', genres: ['Just chating', 'Just chatting', 'Общение'] }
 };
-let snapshot = null, liveLoading = true, liveInFlight = false;
+const channelChecks = new Map();
+let expiryTimer, liveLoading = true, liveInFlight = false;
 let manualInFlight = false, manualNextAt = 0;
 let selectedGenre = 'Все', selectedMood = null, showAllGenres = false;
 const requestedProfile = new URLSearchParams(location.search).get('streamer');
 const profileMode = requestedProfile !== null;
 let profileMember = null;
 const signatures = new WeakMap();
+
+// An optional public theme must never delay the catalogue or its links.
+function decorateMini(card, member) {
+  card.classList.add('profile-themed');
+  if (member.draft || !window.ALT_F4_PROFILE_API) return;
+  import('./mini-profile.mjs?v=studio3').then(({ watchMini }) => {
+    if (card.isConnected) watchMini(card, member);
+  }).catch(() => { /* Keep the static profile preview. */ });
+}
+
 const paths = {
   play: ['m9 5 11 7-11 7z'],
   Twitch: ['M5 3h16v12l-5 5h-4l-3 3v-3H5V3Z', 'M10 7v6M16 7v6'],
@@ -119,33 +130,61 @@ function twitchLogin(m) {
   }
   return null;
 }
-function fresh(value, maxAge = MAX_AGE) { const age = Date.now() - Date.parse(value); return Number.isFinite(age) && age >= -120000 && age <= maxAge; }
-function snapshotFresh(data) { return !!data && fresh(data.updatedAt, data.source === 'github-pages' ? BACKUP_MAX_AGE : MAX_AGE); }
+const twitchLogins = [...new Set(published.map(twitchLogin).filter(Boolean))].sort();
+function fresh(value, maxAge) {
+  const age = Date.now() - Date.parse(value);
+  return typeof value === 'string' && Number.isFinite(age) && age >= -120000 && age <= maxAge;
+}
 async function fetchTimed(url, options, timeoutMs) {
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try { return await fetch(url, { ...options, ...(controller ? { signal: controller.signal } : {}) }); }
   finally { if (timer !== null) clearTimeout(timer); }
 }
-async function readLiveSnapshot(url, timeoutMs) {
-  const response = await fetchTimed(url, { cache: 'no-store', credentials: 'omit' }, timeoutMs);
+async function readLiveSnapshot(url, timeoutMs, options = {}) {
+  const response = await fetchTimed(url, { cache: 'no-store', credentials: 'omit', ...options }, timeoutMs);
   if (!response.ok) throw new Error('Live status HTTP ' + response.status);
   const data = await response.json();
-  if (!data || !data.channels || typeof data.channels !== 'object' || Array.isArray(data.channels) || !snapshotFresh(data)) throw new Error('Invalid or stale snapshot');
-  return data;
+  const maxAge = url === BACKUP_LIVE_URL ? BACKUP_MAX_AGE : MAX_AGE;
+  if (!data || !data.channels || typeof data.channels !== 'object' || Array.isArray(data.channels) || !fresh(data.updatedAt, maxAge)) throw new Error('Invalid or stale snapshot');
+  return { data, maxAge };
 }
-function showLiveSnapshot(data) {
-  if (!snapshot || Date.parse(data.updatedAt) >= Date.parse(snapshot.updatedAt)) snapshot = data;
-  liveLoading = false;
+function expireChecks() {
+  clearTimeout(expiryTimer);
+  const now = Date.now();
+  let next = Infinity;
+  for (const check of channelChecks.values()) {
+    if (check.expiresAt >= now) next = Math.min(next, check.expiresAt);
+  }
+  if (Number.isFinite(next)) expiryTimer = setTimeout(expireChecks, next - now + 1);
   render();
+}
+function showLiveSnapshot({ data, maxAge }) {
+  // A partial outage must not replace a confirmed channel with an unknown one.
+  // Keep the latest check per login, not the most recently assembled response.
+  let confirmed = 0;
+  for (const login of twitchLogins) {
+    const row = data.channels[login];
+    if (!['live', 'offline'].includes(row?.status) || !fresh(row.checkedAt, maxAge)) continue;
+    confirmed++;
+    const checkedAt = Date.parse(row.checkedAt);
+    const previous = channelChecks.get(login);
+    if (previous && (previous.checkedAt > checkedAt || (previous.checkedAt === checkedAt && previous.maxAge <= maxAge))) continue;
+    channelChecks.set(login, {
+      status: row.status, login, checkedAt, maxAge, expiresAt: Math.min(checkedAt, Date.parse(data.updatedAt)) + maxAge,
+      game: row.status === 'live' && typeof row.game === 'string' ? row.game.trim() || undefined : undefined,
+      viewers: row.status === 'live' ? row.viewers : undefined
+    });
+  }
+  if (confirmed) liveLoading = false;
+  expireChecks();
+  return confirmed;
 }
 function stream(m) {
   const login = twitchLogin(m);
   if (!login) return null;
-  if (!snapshotFresh(snapshot)) return { status: 'unknown', login };
-  const row = Object.prototype.hasOwnProperty.call(snapshot.channels, login) ? snapshot.channels[login] : null;
-  if (!row || !fresh(row.checkedAt, snapshot.source === 'github-pages' ? BACKUP_MAX_AGE : MAX_AGE) || !['live', 'offline'].includes(row.status)) return { status: 'unknown', login };
-  return { ...row, login };
+  const check = channelChecks.get(login);
+  return check && check.expiresAt >= Date.now() ? check : { status: 'unknown', login };
 }
 function isLive(m) { return stream(m)?.status === 'live'; }
 function statusLabel(m) {
@@ -156,9 +195,13 @@ function statusLabel(m) {
   return liveLoading ? 'ПРОВЕРЯЕМ TWITCH' : 'СТАТУС НЕИЗВЕСТЕН';
 }
 function statusNode(m) { return el('span', 'status ' + (stream(m)?.status || ''), statusLabel(m)); }
-function stamp() {
-  if (!snapshotFresh(snapshot)) return '';
-  return (snapshot.source === 'github-pages' ? 'Резервная проверка в ' : snapshot.source === 'manual' ? 'Проверено вручную в ' : 'Проверено в ') + new Date(snapshot.updatedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + ' · местное время';
+function stamp(checks) {
+  const times = checks.map(check => check?.checkedAt).filter(Number.isFinite);
+  if (!times.length) return '';
+  const time = ms => new Date(ms).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  const first = time(Math.min(...times)), last = time(Math.max(...times));
+  const label = checks.every(check => check?.maxAge === BACKUP_MAX_AGE) ? 'Резервная проверка в ' : 'Проверено в ';
+  return label + (first === last ? first : first + '–' + last) + ' · местное время';
 }
 function externalLink(url, cls, label) {
   const node = el('a', cls, label);
@@ -173,37 +216,38 @@ function replaceWhenChanged(node, signature, build) {
 }
 function stateSignature(list) { return list.map(m => { const s = stream(m); return [m.name, portraits.get(m.name), s?.status, s?.game, s?.viewers, liveLoading]; }); }
 
-function airCard(m, live) {
-  const twitch = (m.links || []).find(l => twitchLogin({ links: [l] }));
-  const card = live && twitch ? externalLink(safeUrl(twitch.url), 'air-card') : el('a', 'air-card');
-  if (!live) card.href = profileHref(m);
-  card.setAttribute('aria-label', (live ? 'Смотреть эфир ' : 'Познакомиться: ') + m.name);
+function airCard(m) {
+  const s = stream(m), live = s?.status === 'live', direct = live || s?.status === 'unknown';
+  const card = direct ? externalLink('https://www.twitch.tv/' + s.login, 'air-card') : el('a', 'air-card');
+  if (!direct) card.href = profileHref(m);
+  card.setAttribute('aria-label', (live ? 'Смотреть эфир ' : direct ? 'Открыть Twitch: ' : 'Познакомиться: ') + m.name);
   card.dataset.focusKey = 'air-' + m.name;
   card.style.setProperty('--member-color', color(m)); card.append(avatar(m));
   const info = el('div', 'air-identity');
-  info.append(live ? statusNode(m) : el('span', 'status', 'ЗНАКОМЬСЯ СО СТРИМЕРОМ'), el('h3', '', m.name));
-  const s = stream(m), details = live && s?.game ? s.game : (m.genres || []).slice(0, 2).join(' · ');
+  info.append(direct ? statusNode(m) : el('span', 'status', 'ЗНАКОМЬСЯ СО СТРИМЕРОМ'), el('h3', '', m.name));
+  const details = direct && !live ? 'Открыть Twitch ↗' : s?.game || (m.genres || []).slice(0, 2).join(' · ');
   info.append(el('p', '', details || 'Открой канал автора'));
-  const play = el('span', 'air-play'); play.append(icon(live ? 'play' : 'Twitch'));
-  card.append(info, play); return card;
+  const play = el('span', 'air-play'); play.append(icon(live ? 'play' : direct ? 'Twitch' : 'link'));
+  card.append(info, play); decorateMini(card, m); return card;
 }
 function renderAir() {
   const active = published.filter(isLive);
   const eligible = published.filter(m => twitchLogin(m));
   const known = eligible.filter(m => ['live', 'offline'].includes(stream(m)?.status));
   $('navLive').hidden = !active.length; $('navLive').textContent = active.length;
-  $('airTime').textContent = stamp();
+  $('airTime').textContent = stamp(known.map(stream));
   const state = $('airStatus'); state.classList.toggle('live-count', active.length > 0);
   if (active.length) state.textContent = 'Сейчас в эфире: ' + active.length + (known.length < eligible.length ? ' · часть статусов недоступна' : ' · на Twitch');
-  else if (liveLoading) state.textContent = 'Проверяем эфиры Twitch. А пока — знакомься с авторами.';
+  else if (liveLoading) state.textContent = 'Проверяем эфиры. Пока можно зайти на Twitch напрямую.';
   else if (!eligible.length) state.textContent = 'Знакомься с авторами и выбирай канал по душе.';
-  else if (!known.length) state.textContent = 'Статусы Twitch пока недоступны. Открой профиль и загляни на канал.';
-  else if (known.length < eligible.length) state.textContent = 'Подтверждённых эфиров нет; часть статусов недоступна. Загляни к авторам.';
+  else if (!known.length) state.textContent = 'Не удалось проверить эфиры. Открой канал на Twitch напрямую.';
+  else if (known.length < eligible.length) state.textContent = 'Подтверждённых эфиров нет. Каналы с неизвестным статусом можно проверить на Twitch.';
   else state.textContent = 'Сейчас на Twitch перерыв. Самое время познакомиться с авторами.';
-  const fallbackStart = published.length ? Math.floor(Date.now() / 86400000) % published.length : 0;
-  const fallback = published.slice(fallbackStart).concat(published.slice(0, fallbackStart)).slice(0, 3);
-  const shown = active.length ? active : fallback;
-  replaceWhenChanged($('airCards'), JSON.stringify([stateSignature(shown), !!active.length]), () => shown.length ? shown.map(m => airCard(m, !!active.length)) : [el('div', 'empty', 'Авторы скоро появятся в каталоге.')]);
+  const fallbackStart = published.length ? Math.floor(Date.now() / 86400000) * 3 % published.length : 0;
+  const fallback = published.slice(fallbackStart).concat(published.slice(0, fallbackStart));
+  const unchecked = fallback.filter(m => stream(m)?.status === 'unknown');
+  const shown = active.length ? active : (unchecked.length ? unchecked : fallback).slice(0, 3);
+  replaceWhenChanged($('airCards'), JSON.stringify([stateSignature(shown), !!active.length]), () => shown.length ? shown.map(airCard) : [el('div', 'empty', 'Авторы скоро появятся в каталоге.')]);
 }
 
 function makeCard(m) {
@@ -211,10 +255,9 @@ function makeCard(m) {
   const card = el('article', 'member' + (live ? ' is-live' : '')); card.style.setProperty('--member-color', color(m));
   const visual = el(m.draft ? 'div' : 'a', 'card-visual');
   if (!m.draft) { visual.href = profileHref(m); visual.setAttribute('aria-label', 'Открыть профиль ' + m.name); visual.dataset.focusKey = 'avatar-' + m.name; }
-  const backdrop = portrait(m, 'backdrop'); if (backdrop) visual.append(backdrop);
+  const banner = el('span', 'mini-banner'); banner.setAttribute('aria-hidden', 'true');
   const badge = el('span', 'card-status'); badge.append(statusNode(m));
-  const watermark = el('span', 'card-watermark', 'ALT+F4'); watermark.setAttribute('aria-hidden', 'true');
-  visual.append(watermark, avatar(m), badge); card.append(visual);
+  visual.append(banner, avatar(m), badge); card.append(visual);
   const body = el('div', 'bodycard'), identity = el('div', 'identity-line'), heading = el('h3');
   if (m.draft) heading.textContent = m.name;
   else { const link = el('a', '', m.name); link.href = profileHref(m); link.dataset.focusKey = 'name-' + m.name; heading.append(link); }
@@ -240,7 +283,7 @@ function makeCard(m) {
     link.setAttribute('aria-label', m.name + ' — ' + l.platform); link.title = l.platform;
     link.dataset.focusKey = m.name + '-' + l.platform; links.append(link);
   }
-  actions.append(links); body.append(actions); card.append(body); return card;
+  actions.append(links); body.append(actions); card.append(body); decorateMini(card, m); return card;
 }
 const genres = ['Все', ...new Set(members.flatMap(m => m.genres || []))];
 function drawFilters() {
@@ -259,13 +302,20 @@ function drawFilters() {
 function resetFilters() {
   selectedGenre = 'Все'; selectedMood = null; $('search').value = ''; $('platform').value = 'all'; $('liveOnly').checked = false; drawFilters(); render();
 }
-function renderCatalog() {
+function catalogMatches() {
   const q = $('search').value.trim().toLocaleLowerCase('ru'), platform = $('platform').value, liveOnly = $('liveOnly').checked;
   const filtered = members.filter(m => {
-    const hay = [m.name, m.description, ...(m.genres || []), ...(m.games || [])].join(' ').toLocaleLowerCase('ru');
+    const s = stream(m);
+    const hay = [m.name, m.description, ...(m.genres || []), ...(m.games || []), s?.game].join(' ').toLocaleLowerCase('ru');
     const matchesGenre = selectedMood ? (m.genres || []).some(g => MOODS[selectedMood].genres.includes(g)) : selectedGenre === 'Все' || (m.genres || []).includes(selectedGenre);
-    return (!q || hay.includes(q)) && (!liveOnly || isLive(m)) && matchesGenre && (platform === 'all' || (m.links || []).some(l => safeUrl(l.url) && l.platform === platform));
+    return (!q || hay.includes(q)) && (!liveOnly || s?.status === 'live') && matchesGenre && (platform === 'all' || (m.links || []).some(l => safeUrl(l.url) && l.platform === platform));
   });
+  return { q, platform, liveOnly, filtered };
+}
+function renderCatalog() {
+  const { q, platform, liveOnly, filtered } = catalogMatches();
+  $('surprise').disabled = !filtered.some(m => !m.draft);
+  $('surprise').title = $('surprise').disabled ? 'Нет подходящих стримеров. Измени фильтры.' : 'Случайный стример из выбранных';
   filtered.sort((a, b) => Number(isLive(b)) - Number(isLive(a)));
   $('resultCount').textContent = 'Показано ' + filtered.length + ' из ' + members.length + (selectedMood ? ' · ' + MOODS[selectedMood].label : '');
   $('resetFilters').hidden = !(q || platform !== 'all' || liveOnly || selectedGenre !== 'Все' || selectedMood);
@@ -278,7 +328,7 @@ function renderCatalog() {
 }
 function render() { if (profileMode) renderProfileLive(); else { renderAir(); renderCatalog(); } }
 async function refreshLive() {
-  if (liveInFlight || manualInFlight) return;
+  if (document.hidden || liveInFlight || manualInFlight) return;
   liveInFlight = true;
   try {
     await Promise.allSettled([
@@ -286,7 +336,6 @@ async function refreshLive() {
       readLiveSnapshot(BACKUP_LIVE_URL, 7000).then(showLiveSnapshot)
     ]);
   } finally {
-    if (snapshot && !snapshotFresh(snapshot)) snapshot = null;
     liveLoading = false; liveInFlight = false; render();
   }
 }
@@ -306,26 +355,19 @@ function updateManualButtons() {
 }
 async function manualCheckLive() {
   if (manualInFlight || Date.now() < manualNextAt) return;
-  const logins = [...new Set(published.map(twitchLogin).filter(Boolean))].sort();
-  if (!logins.length) return;
+  if (!twitchLogins.length) return;
   manualInFlight = true; updateManualButtons(); manualFeedback('Проверяем эфиры Twitch…');
   try {
-    const response = await fetchTimed(LIVE_URL + '/refresh', {
-      method: 'POST', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
-    }, 12000);
-    if (!response.ok) throw new Error('Live status HTTP ' + response.status);
-    const data = await response.json();
-    if (!data || !data.channels || typeof data.channels !== 'object' || Array.isArray(data.channels) || !fresh(data.updatedAt)) throw new Error('Invalid live snapshot');
-    const known = logins.filter(login => ['live', 'offline'].includes(data.channels[login]?.status)).length;
-    if (!snapshot || Date.parse(data.updatedAt) >= Date.parse(snapshot.updatedAt)) snapshot = data;
-    manualFeedback(data.refreshed === false ? 'Данные уже проверены недавно. Следующая проверка — через несколько минут.'
-      : known === logins.length ? 'Проверены все Twitch-каналы.' : 'Проверено ' + known + ' из ' + logins.length + ' каналов; остальные статусы недоступны.');
+    const result = await readLiveSnapshot(LIVE_URL + '/refresh', 12000, { method: 'POST', referrerPolicy: 'no-referrer' });
+    const known = showLiveSnapshot(result);
+    manualFeedback(result.data.refreshed === false ? 'Данные уже проверены недавно. Следующая проверка — через несколько минут.'
+      : known === twitchLogins.length ? 'Проверены все Twitch-каналы.' : 'Проверено ' + known + ' из ' + twitchLogins.length + ' каналов. Для остальных сохраняем только недавние данные.');
   } catch {
     try {
-      const backup = await readLiveSnapshot(BACKUP_LIVE_URL, 7000);
-      showLiveSnapshot(backup);
-      manualFeedback('Быстрая проверка недоступна. Показаны данные последней плановой проверки.');
-    } catch { manualFeedback('Не удалось получить статусы эфиров. Открой профиль и загляни на канал.', true); }
+      const known = showLiveSnapshot(await readLiveSnapshot(BACKUP_LIVE_URL, 7000));
+      if (!known) throw new Error('No confirmed backup checks');
+      manualFeedback('Быстрая проверка недоступна. Используем последние подтверждённые статусы.');
+    } catch { manualFeedback('Не удалось обновить статусы. Проверь канал на Twitch напрямую.', true); }
   }
   finally {
     manualNextAt = Date.now() + 60000;
@@ -399,7 +441,7 @@ function renderProfileLive() {
       if (typeof s.game === 'string' && s.game) live.append(el('p', '', s.game));
       if (Number.isInteger(s.viewers) && s.viewers >= 0) live.append(el('p', '', 'Зрителей: ' + s.viewers));
     } else if (s.status === 'unknown' && !liveLoading) live.append(el('p', '', 'Проверь эфир на самом канале.'));
-    if (stamp()) live.append(el('small', '', stamp()));
+    const time = stamp([s]); if (time) live.append(el('small', '', time));
   }
   replaceWhenChanged($('profileLinks'), JSON.stringify([isLive(m), m.links]), () => {
     const links = (m.links || []).map(l => {
@@ -411,12 +453,28 @@ function renderProfileLive() {
   });
 }
 
+async function loadReleaseDates() {
+  if (profileMode) return;
+  try {
+    const response = await fetchTimed('./releases.json', { cache: 'no-store', credentials: 'omit' }, 6000);
+    if (!response.ok) return;
+    const { weekStart, weekEnd } = await response.json();
+    const [start, end] = [weekStart, weekEnd].map(value => new Date(value + 'T00:00:00Z'));
+    if (end - start !== 6 * 86400000 || start.toISOString().slice(0, 10) !== weekStart || end.toISOString().slice(0, 10) !== weekEnd) return;
+    const format = (date, year) => date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year, timeZone: 'UTC' });
+    const from = start.getUTCMonth() === end.getUTCMonth() ? start.getUTCDate()
+      : format(start, start.getUTCFullYear() === end.getUTCFullYear() ? undefined : 'numeric');
+    const label = new Date().toLocaleDateString('sv-SE') > weekEnd ? 'Прошлый выпуск' : 'Релизы';
+    $('releasesPromoDate').textContent = label + ' · ' + from + '–' + format(end, 'numeric');
+  } catch { /* A missing weekly issue leaves the permanent Radar link intact. */ }
+}
+
 $('year').textContent = new Date().getFullYear();
 $('memberCount').textContent = published.length;
 $('communityCount').textContent = published.length + ' ' + ((published.length % 100 >= 11 && published.length % 100 <= 14) ? 'стримеров' : published.length % 10 === 1 ? 'стример' : [2, 3, 4].includes(published.length % 10) ? 'стримера' : 'стримеров') + ' — знакомься';
 $('heroAvatars').replaceChildren(...published.slice(0, 4).map(m => avatar(m)));
 $('draftNotice').hidden = !config.preview;
-const hasTwitch = published.some(m => twitchLogin(m));
+const hasTwitch = twitchLogins.length > 0;
 $('checkLive').hidden = !hasTwitch; $('checkLive').dataset.manualCheck = '';
 $('checkLive').addEventListener('click', manualCheckLive);
 const platforms = [...new Set(members.flatMap(m => (m.links || []).filter(l => safeUrl(l.url)).map(l => l.platform)))];
@@ -429,9 +487,8 @@ document.querySelectorAll('[data-mood]').forEach(button => button.addEventListen
   selectedMood = mood; selectedGenre = 'Все'; $('search').value = ''; $('platform').value = 'all'; $('liveOnly').checked = false;
   drawFilters(); render(); $('catalogTitle').tabIndex = -1; $('catalogTitle').focus({ preventScroll: true }); $('streamers').scrollIntoView({ block: 'start' });
 }));
-$('surprise').disabled = published.length === 0;
 $('surprise').addEventListener('click', () => {
-  const eligible = published.filter(m => m !== profileMember);
+  const eligible = profileMode ? published.filter(m => m !== profileMember) : catalogMatches().filtered.filter(m => !m.draft);
   const live = eligible.filter(isLive); const pool = live.length ? live : eligible;
   if (pool.length) location.href = profileHref(pool[Math.floor(Math.random() * pool.length)]);
 });
@@ -441,7 +498,10 @@ $('menuToggle').addEventListener('click', () => {
 });
 $('mobileNav').querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mobileNav').hidden) { closeMenu(); $('menuToggle').focus(); } });
-drawFilters(); if (profileMode) setupProfile(); render(); refreshLive();
+drawFilters();
+if (profileMode) { setupProfile(); $('surprise').disabled = !published.some(m => m !== profileMember); }
+render(); refreshLive();
+loadReleaseDates();
 loadPortraits();
 setInterval(refreshLive, 120000);
 // Re-evaluate freshness after returning to a suspended tab, before the next fetch.
