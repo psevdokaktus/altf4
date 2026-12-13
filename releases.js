@@ -2,7 +2,7 @@
   'use strict';
 
   // Empty until the separate bot and its forum topic have been verified.
-  const suggestionService = '';
+  const suggestionService = 'https://altf4-game-suggestions.kserbinin30.workers.dev';
 
   const $ = id => document.getElementById(id);
   const days = $('releaseDays');
