@@ -1,7 +1,7 @@
 {
   "weekStart": "2026-12-14",
-  "weekEnd": "2026-12-20",
-  "updatedAt": "2026-12-08",
+  "weekEnd": "2026-12-27",
+  "updatedAt": "2026-12-17",
   "games": [
     {
       "title": "Snap & Print",
@@ -69,6 +69,640 @@
       "description": "Укрепляй бронепоезд, обыскивай заброшенные поселения и двигайся через мёртвый континент, пока орда не догнала. На старте — ранний доступ.",
       "steam": "https://store.steampowered.com/app/5558940/Blood_Rails/",
       "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5558940/9269902bb6bf88755d027495461f0718384a6d40/ss_9269902bb6bf88755d027495461f0718384a6d40.1920x1080.jpg?t=1796686026"
+    },
+    {
+      "title": "Sanitarium Enhanced",
+      "date": "2026-12-15",
+      "genre": "Культовый квест",
+      "description": "Герой приходит в себя в лечебнице без памяти. Пусть чат строит версии, пока вы ищете ответ в переиздании хоррора 1998 года.",
+      "steam": "https://store.steampowered.com/app/4980620/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4980620/93a699da31e3cf6c827239f00c32479fd7c5f3ea/ss_93a699da31e3cf6c827239f00c32479fd7c5f3ea.1920x1080.jpg"
+    },
+    {
+      "title": "Dokimon Frontier",
+      "date": "2026-12-15",
+      "genre": "Бесплатно · Монстры и рогалик",
+      "description": "Собирайте отряд из обитателей мира, где можно встретить до сотни видов существ. Кому достанется место в следующем забеге?",
+      "steam": "https://store.steampowered.com/app/5589330/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5589330/5295f8c09abfff4b46f7e18e3bd3ac2eb9ae4046/ss_5295f8c09abfff4b46f7e18e3bd3ac2eb9ae4046.1920x1080.jpg"
+    },
+    {
+      "title": "Hardpack Rally",
+      "date": "2026-12-16",
+      "genre": "Аркадное ралли",
+      "earlyAccess": true,
+      "description": "За рулём старой двухдверки один, а повороты с телефона читает второй: готовый дуэт пилота и штурмана.",
+      "steam": "https://store.steampowered.com/app/5337420/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5337420/0373208766027e221af036f7987ed6127d1e2ecb/ss_0373208766027e221af036f7987ed6127d1e2ecb.1920x1080.jpg"
+    },
+    {
+      "title": "Fakutori",
+      "date": "2026-12-16",
+      "genre": "Головоломка-фабрика",
+      "description": "Огонь, вода, земля и воздух идут на конвейер. Предложите зрителям угадать, какой элемент родится из следующей пары.",
+      "steam": "https://store.steampowered.com/app/1459800/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1459800/00e579566b60ebf43166f2e6ef58ee9d7f503721/ss_00e579566b60ebf43166f2e6ef58ee9d7f503721.1920x1080.jpg"
+    },
+    {
+      "title": "PBA Pro Bowling 2027",
+      "date": "2026-12-17",
+      "genre": "Спорт",
+      "description": "Проведите вечер на дорожке: карьера в PBA Tour для одиночки, лиги и турниры для тех, кому нужен живой соперник.",
+      "steam": "https://store.steampowered.com/app/4522670/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4522670/e8b878352c65718452685fb1b44080a68ab844bf/ss_e8b878352c65718452685fb1b44080a68ab844bf.1920x1080.jpg"
+    },
+    {
+      "title": "Napoleon at War",
+      "date": "2026-12-17",
+      "genre": "Пошаговая стратегия",
+      "description": "Маренго и Ватерлоо на гексах: дайте чату выбрать фланг и посмотрите, устоит ли он в одном из двенадцати сценариев.",
+      "steam": "https://store.steampowered.com/app/5563200/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5563200/a8ba66e874b5410f02e858e687ad5e56a118d339/ss_a8ba66e874b5410f02e858e687ad5e56a118d339.1920x1080.jpg"
+    },
+    {
+      "title": "The Divided",
+      "date": "2026-12-18",
+      "genre": "Кооп-экстракшен",
+      "earlyAccess": true,
+      "description": "От одного до четырёх игроков несут добычу к выходу. Один громкий выстрел зовёт заражённых, а неудачная вылазка стоит всего рюкзака.",
+      "steam": "https://store.steampowered.com/app/4735330/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4735330/95457e731b7ec6ed2a818eccb6bb057ccaa3a118/ss_95457e731b7ec6ed2a818eccb6bb057ccaa3a118.1920x1080.jpg"
+    },
+    {
+      "title": "Galaxy Unwritten",
+      "date": "2026-12-18",
+      "genre": "Космическая песочница",
+      "description": "Начните с одного корабля и дайте зрителям выбрать курс: торговый рейс, шахта или абордаж ради будущего флота.",
+      "steam": "https://store.steampowered.com/app/5489350/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5489350/ded362a5dc4c81b77f9a54eb8cd31f46471b9697/ss_ded362a5dc4c81b77f9a54eb8cd31f46471b9697.1920x1080.jpg"
+    },
+    {
+      "title": "The Backrooms : Threshold",
+      "date": "2026-12-18",
+      "genre": "Кооп-расследование",
+      "earlyAccess": true,
+      "description": "За экспериментальным порталом ждут меняющиеся коридоры: отряд до четырёх человек документирует аномалии и ищет артефакты.",
+      "steam": "https://store.steampowered.com/app/4935330/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4935330/afeb93015a129a7601638457c9549c0d595cf4bb/ss_afeb93015a129a7601638457c9549c0d595cf4bb.1920x1080.jpg"
+    },
+    {
+      "title": "Dragon Up! Together",
+      "date": "2026-12-18",
+      "genre": "Семейный платформер",
+      "description": "Один дракон силён, другой пролезает куда угодно: сменяйте их в одиночку или зовите напарника на совместные прыжки и загадки.",
+      "steam": "https://store.steampowered.com/app/4772980/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4772980/9a148b651e4e292a712eeacfa226696bdc4d9404/ss_9a148b651e4e292a712eeacfa226696bdc4d9404.1920x1080.jpg"
+    },
+    {
+      "title": "Drunken Hog: Dystopian Pub & Brewing Simulator",
+      "date": "2026-12-18",
+      "genre": "Симулятор паба",
+      "earlyAccess": true,
+      "description": "Днём налаживаете пивоварню и кормите гостей, а за дверями паба делят город власти и подполье.",
+      "steam": "https://store.steampowered.com/app/4166900/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4166900/83ede1932c2c8c7edc315ee2d47507d2f3579c5f/ss_83ede1932c2c8c7edc315ee2d47507d2f3579c5f.1920x1080.jpg"
+    },
+    {
+      "title": "Alice's Desktop Adventure",
+      "date": "2026-12-20",
+      "genre": "Настольная RPG",
+      "description": "Алиса сражается прямо в углу рабочего стола: можно устроить спокойный разговорный эфир и между делом разбирать её добычу.",
+      "steam": "https://store.steampowered.com/app/4828800/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4828800/fab59e545ae124b10492b08bb1919cc50c8c240c/ss_fab59e545ae124b10492b08bb1919cc50c8c240c.1920x1080.jpg"
+    },
+    {
+      "title": "ORION",
+      "date": "2026-12-21",
+      "genre": "4X-стратегия",
+      "earlyAccess": true,
+      "description": "Проектируйте флот и решайте, объединять соседей или вступать с ними в войну. Где закончится ваша империя?",
+      "steam": "https://store.steampowered.com/app/4914960/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4914960/2c2813f5edd80e200bc5718b52813d71495e1cda/ss_2c2813f5edd80e200bc5718b52813d71495e1cda.1920x1080.jpg"
+    },
+    {
+      "title": "DeckTerra",
+      "date": "2026-12-22",
+      "genre": "Карточная стратегия",
+      "earlyAccess": true,
+      "description": "Построить поселение или поднять армию? На карте мира ваш следующий ход зависит от того, что осталось в колоде.",
+      "steam": "https://store.steampowered.com/app/3760980/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3760980/92303fd94368e3db52a486cbe841d870f157fd73/ss_92303fd94368e3db52a486cbe841d870f157fd73.1920x1080.jpg"
+    },
+    {
+      "title": "Caspian's Quest",
+      "date": "2026-12-23",
+      "genre": "Дорожная RPG",
+      "description": "Повозка здесь и склад, и дом. Вечером собираете припасы, а уже на следующей стоянке становится ясно, зря ли оставили инструмент дома.",
+      "steam": "https://store.steampowered.com/app/4466430/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4466430/c2f2cf3a66389a69c9540e74cf8174b29f95fd86/ss_c2f2cf3a66389a69c9540e74cf8174b29f95fd86.1920x1080.jpg"
+    },
+    {
+      "title": "Ottocup: Illustrated Street Football",
+      "date": "2026-12-23",
+      "genre": "Уличный футбол",
+      "description": "Один играет в мяч, другой работает плечом. Рисованный дворовый футбол собирает до четырёх друзей онлайн, свободные места занимают боты.",
+      "steam": "https://store.steampowered.com/app/5471340/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5471340/360846252ae3fb9bc9b47256be228665f7d4bbee/ss_360846252ae3fb9bc9b47256be228665f7d4bbee.1920x1080.jpg"
+    },
+    {
+      "title": "Penguin Pirates",
+      "date": "2026-12-23",
+      "genre": "Демо · Remote Play Together",
+      "description": "Одной лапой ловите ветер, другой палите по приятелю. Корабли можно опробовать в демо, а компанию собрать через Remote Play Together.",
+      "steam": "https://store.steampowered.com/app/4519230/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4519230/0ebd324a7c0758676ed2dbcf52420de74fe7e5e3/ss_0ebd324a7c0758676ed2dbcf52420de74fe7e5e3.1920x1080.jpg"
+    },
+    {
+      "title": "Eternal Debt: Hatch and Gun",
+      "date": "2026-12-24",
+      "genre": "Ферма-шутер",
+      "description": "Патроны растут у вас на ферме. Решайте, чем стрелять сегодня и что приберечь на завтра, пока за долгом не пришли коллекторы.",
+      "steam": "https://store.steampowered.com/app/4730460/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4730460/8ab4646e54eb0403a926f19ef5bee31a6f995d06/ss_8ab4646e54eb0403a926f19ef5bee31a6f995d06.1920x1080.jpg"
+    },
+    {
+      "title": "Sponge Bridges",
+      "date": "2026-12-24",
+      "genre": "Выживание",
+      "earlyAccess": true,
+      "description": "Улицы G-City захватили мутанты. Это одиночная вылазка за припасами и поиски маршрута наружу, а не весёлая стройка мостов.",
+      "steam": "https://store.steampowered.com/app/5163770/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5163770/db07072724f6961912705ea0ae861fcac43b6e83/ss_db07072724f6961912705ea0ae861fcac43b6e83.1920x1080.jpg"
+    },
+    {
+      "title": "Brass & Brine",
+      "date": "2026-12-25",
+      "genre": "Морской рогалик · Кооператив",
+      "description": "После каждой волны броненосец можно переоснастить. Выбирайте курс вчетвером онлайн или на одном экране и выясняйте, чья пушка пригодилась против босса.",
+      "steam": "https://store.steampowered.com/app/5330230/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5330230/0d0238b4e0969c3dda0003ec5d2b845a7394a74c/ss_0d0238b4e0969c3dda0003ec5d2b845a7394a74c.1920x1080.jpg"
+    },
+    {
+      "title": "Mike goes on hike",
+      "date": "2026-12-21",
+      "genre": "Поход · Русский интерфейс",
+      "earlyAccess": true,
+      "description": "Термос, фотоаппарат, рация. Первый поход Майка от дома до лесного озера занимает от полутора до трёх часов: как раз один неторопливый эфир.",
+      "steam": "https://store.steampowered.com/app/912000/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/912000/600ae720064c009cbfbfe6f83b3719f67bf07d1a/ss_600ae720064c009cbfbfe6f83b3719f67bf07d1a.1920x1080.jpg"
+    },
+    {
+      "title": "OneShot: The Pancake Episode",
+      "date": "2026-12-22",
+      "genre": "Бесплатно · Юбилейный эпизод",
+      "description": "На этот раз в кафе OneShot никого не нужно спасать. Вместо конца света у Нико и компании урок по приготовлению панкейков.",
+      "steam": "https://store.steampowered.com/app/5628110/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5628110/7f663925ced77f204b7b02d0adef3265c62c2c7b/ss_7f663925ced77f204b7b02d0adef3265c62c2c7b.1920x1080.jpg"
+    },
+    {
+      "title": "TASK BAR & DRAGONS",
+      "date": "2026-12-22",
+      "genre": "Бесплатно · Idle",
+      "earlyAccess": true,
+      "description": "Авторы Puzzle & Dragons поселили линию обороны прямо у панели задач: монстры дерутся сами, а вы выводите их из яиц и скрещиваете отряд.",
+      "steam": "https://store.steampowered.com/app/5099520/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5099520/a1cc387b2e65a4bafb68d1b5489323da765d3544/ss_a1cc387b2e65a4bafb68d1b5489323da765d3544.1920x1080.jpg"
+    },
+    {
+      "title": "Silent Authority: Blood & Bourbon",
+      "date": "2026-12-23",
+      "genre": "Стратегия · Русский интерфейс",
+      "earlyAccess": true,
+      "description": "Нью-Йорк времён сухого закона: начните с подпольной лавки и решайте, с какой семьёй заключить сделку, а какую встретить своей бандой.",
+      "steam": "https://store.steampowered.com/app/3907570/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3907570/3ccc8826e8c36024cde9f2890417a01d6197359e/ss_3ccc8826e8c36024cde9f2890417a01d6197359e.1920x1080.jpg"
+    },
+    {
+      "title": "Refund Simulator",
+      "date": "2026-12-27",
+      "genre": "Юмористическая головоломка",
+      "description": "Гусь требует деньги за лосьон: выросли всего три волоса. Но было-то ноль! Решайте вместе с чатом, кому полагается возврат.",
+      "steam": "https://store.steampowered.com/app/3954480/",
+      "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3954480/1f9d2c379e49cad859cb96c487457ef563e188da/ss_1f9d2c379e49cad859cb96c487457ef563e188da.1920x1080.jpg"
+    }
+  ],
+  "highlights": [
+    {
+      "title": "Silver Palace",
+      "type": "Полный релиз",
+      "platform": "PC (Epic), PS5, iOS, Android",
+      "dateLabel": "14 декабря",
+      "description": "Нашли улику в викторианском городе? Дайте чату минуту собрать версию, прежде чем отряд вступит в бой.",
+      "source": "https://store.epicgames.com/p/silver-palace-9c18fb",
+      "image": "https://imgeucdn.gamespress.com/cdn/files/Games%20Press/2026/12/100733-464dff01/KV02.png?bgcolor=transparent&format=png&mode=max&otf=y&quality=90&sky=383420dd201cbca08c830443bfe269748446c8c98d4d598f2705d7d2b1067247&w=600"
+    },
+    {
+      "title": "Frostpunk 2: The Surge",
+      "type": "Платное дополнение",
+      "platform": "Steam · нужна базовая игра",
+      "dateLabel": "14 декабря",
+      "description": "Бурю здесь можно превратить в электричество. Пока турбины крутятся, чат решает, чьей фракции доверить судьбу города.",
+      "source": "https://store.steampowered.com/app/4124760/",
+      "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4124760/d1675cb3d6d8baed9e6909612effaf3a3dae42e6/header.jpg?t=1797271304"
+    },
+    {
+      "title": "Overwatch: Happy Holidays",
+      "type": "Событие",
+      "platform": "Overwatch",
+      "dateLabel": "22 декабря – 4 января",
+      "description": "Соберите отряд на вечер: ежедневные задания дают праздничные контейнеры, а между матчами можно сыграть в зимние прятки с превращением в предметы.",
+      "source": "https://news.blizzard.com/en-us/article/24316571/crack-the-case-in-overwatch-season-6-chasing-shadows",
+      "image": "https://bnetcmsus-a.akamaihd.net/cms/gallery/JEX16PJ4OZHY1796251301787.png"
+    },
+    {
+      "title": "Palworld: Side by Side",
+      "type": "Обновление 1.1",
+      "platform": "PC",
+      "dateLabel": "15 декабря",
+      "description": "Вчера босс башни стоял за дверью арены, сегодня его можно взять в отряд. Кого из бывших соперников нанять первым?",
+      "source": "https://www.pocketpair.jp/en/game-news/palworld-side-by-side-is-out-now/",
+      "image": "https://cdn.getshifter.co/4cf51f4bd2c52300046e22057221adc8e88f21a9/uploads/2026/12/Palworld1.1_KV-1024x576.png"
+    },
+    {
+      "title": "Fortnite: Winterfest 2026",
+      "type": "Событие",
+      "platform": "Fortnite",
+      "dateLabel": "17 декабря – 8 января",
+      "description": "Откройте домик с подарками, а потом прокатитесь по заснеженному острову вдвоём на игрушечной машинке.",
+      "source": "https://www.fortnite.com/news/fortnite-winterfest-2026-theres-snow-place-like-home",
+      "image": "https://cms-assets.unrealengine.com/cm6l5gfpm05kr07my04cqgy2x/resize=fit:clip,width:1920/quality=value:80/cmxozixpo2suy07n06hivh5n5"
+    },
+    {
+      "title": "Demon Turf: Nintendo Switch 2 Edition",
+      "type": "Порт",
+      "platform": "Только Switch 2",
+      "dateLabel": "22 декабря",
+      "description": "Вы сами ставите точки сохранения: чат решает, бросить флажок над пропастью или рискнуть ещё одним прыжком. Это выпуск для Switch 2, а не новая PC-игра.",
+      "source": "https://www.playtonicgames.com/news/demon-turf-is-bouncing-onto-nintendo-switch-2/",
+      "image": "https://www.playtonicgames.com/app/uploads/2026/12/1-Switch.png"
+    },
+    {
+      "title": "Yooka-Laylee and the Impossible Lair: Definitive Edition",
+      "type": "Переиздание",
+      "platform": "PC, PS5, Switch 2",
+      "dateLabel": "15 декабря",
+      "description": "Сразу в финальное логово или спасти ещё одну пчелу? Каждая пчела даёт право на дополнительную ошибку. Для владельцев оригинала обновление бесплатно.",
+      "source": "https://www.playtonicgames.com/news/yooka-laylee-and-the-impossible-lair-definitive-edition-arrives-december-15th/",
+      "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/846870/d7c96195fab84cdd5f84f84b015fd2417411782a/header_alt_assets_0.jpg?t=1797413472"
+    }
+  ],
+  "offers": [
+    {
+      "title": "Sandcastle",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−30%",
+      "end": "2026-12-29T18:00:00Z",
+      "description": "Вместо рейда на босса строим на берегу замок из ракушек: чат выбирает, где будет ров.",
+      "source": "https://store.steampowered.com/app/3216520/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 311,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Dropnauts",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−20%",
+      "end": "2026-12-28T18:00:00Z",
+      "description": "Кооператив на 2–4: высаживаемся на чужой планете и держим площадку, пока вокруг вырастает колония.",
+      "source": "https://store.steampowered.com/app/5533400/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 920,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Meltdown Crew",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−15%",
+      "end": "2026-12-24T18:00:00Z",
+      "description": "Кто выключил свет на реакторе? Команда таскает детали и спасает смену.",
+      "source": "https://store.steampowered.com/app/4824220/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 306,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Ювелир Бездны",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−12%",
+      "end": "2026-12-23T18:00:00Z",
+      "description": "Разрезаем камень в подземной лавке: там либо драгоценность, либо нечто, что смотрит в ответ.",
+      "source": "https://store.steampowered.com/app/3797790/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 704,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Fire Up the Stadium",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−40%",
+      "end": "2026-12-28T18:00:00Z",
+      "description": "Возвращаем цвет первым трибунам вручную, а потом строим машины, которые отмоют стадион за нас.",
+      "source": "https://store.steampowered.com/app/5563270/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 178.12,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Sanitarium Enhanced",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−20%",
+      "end": "2026-12-29T20:00:00Z",
+      "description": "Квест 1998 года вернулся: восстанавливайте память героя и разбирайте с чатом странные детали лечебницы.",
+      "source": "https://store.steampowered.com/app/4980620/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "dateLabel": "Предложение по 29 декабря; точный срок см. в Steam.",
+      "priceRub": 552,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Hardpack Rally",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−20%",
+      "end": "2026-12-30T20:00:00Z",
+      "description": "Кооп необычного типа: один берёт руль, второй читает стенограмму с телефона.",
+      "source": "https://store.steampowered.com/app/5337420/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "dateLabel": "Предложение по 30 декабря; точный срок см. в Steam.",
+      "priceRub": 920,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Зимняя распродажа Steam",
+      "store": "Steam",
+      "region": "Календарь Valve",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z",
+      "source": "https://partner.steamgames.com/doc/marketing/upcoming_events/2026_winter_sale",
+      "shop": "https://store.steampowered.com/",
+      "description": "Зимняя распродажа уже началась. Даты подтверждены Valve; состав и цена отдельных предложений зависят от региона."
+    },
+    {
+      "title": "Black Myth: Wukong",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−30%",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z",
+      "description": "Один стример, один посох и босс, чью серию ударов чат запомнит раньше игрока.",
+      "source": "https://store.steampowered.com/app/2358720/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 2519,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Toy Smash Kaboom!",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−35%",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z",
+      "description": "Собирай армию хомяков и игрушек прямо на столе: выкладку решает игрок, а смешные столкновения разыгрываются сами.",
+      "source": "https://store.steampowered.com/app/3573070/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 370,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Lofi Cozy Room",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−30%",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z",
+      "description": "Собери свою тихую комнату и смешай фон для вечерней работы.",
+      "source": "https://store.steampowered.com/app/4621450/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 140,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Sker Ritual",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−66%",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z",
+      "description": "До четырёх игроков против волн Тихих: в перерыве надо успеть не только перезарядиться, но и решить задание карты.",
+      "source": "https://store.steampowered.com/app/1492070/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 290,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "7 Days to Die",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−45%",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z",
+      "description": "Обустройте базу с друзьями, а к седьмой ночи узнайте, какие укрепления правда работают.",
+      "source": "https://store.steampowered.com/app/251570/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 825,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "R.E.P.O.",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−35%",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z",
+      "description": "Группе охотников за ценностями предстоит вместе дотащить хрупкую добычу до выхода. Каждый смешной промах здесь стоит денег.",
+      "source": "https://store.steampowered.com/app/3241660/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 275,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Deep Rock Galactic",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−70%",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z",
+      "description": "У каждого гнома своя работа: одни освещают пещеру, другие открывают ход, а собранное ещё надо вывезти.",
+      "source": "https://store.steampowered.com/app/548430/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 323,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Palworld",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−30%",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z",
+      "description": "Постройте базу вместе и вернитесь к боссам башен: обновление добавило новые варианты собрать команду.",
+      "source": "https://store.steampowered.com/app/1623730/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 770,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Clair Obscur: Expedition 33",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−30%",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z",
+      "description": "Пошаговое решение и парирование в последний момент: каждый бой даёт чату повод спорить о тактике.",
+      "source": "https://store.steampowered.com/app/1903340/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 2449,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "REMNANT II®",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−90%",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z",
+      "description": "Берите друга на встречу с боссами из чужих миров: за одной дверью может ждать совсем не тот маршрут.",
+      "source": "https://store.steampowered.com/app/1282100/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 286,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "CONTROL Ultimate Edition",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−90%",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z",
+      "description": "Правительственное здание играет по своим правилам; телекинез помогает пережить разговор с архитектурой.",
+      "source": "https://store.steampowered.com/app/870780/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 149,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Inscryption",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−75%",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z",
+      "description": "Карточная партия в хижине постепенно становится загадкой о том, кто сидит напротив.",
+      "source": "https://store.steampowered.com/app/1092790/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 137,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Gothic 1 Remake",
+      "store": "Steam",
+      "region": "Россия · ₽",
+      "value": "−40%",
+      "start": "2026-12-17T18:00:00Z",
+      "end": "2027-01-04T18:00:00Z",
+      "description": "Долина Рудников вновь за барьером. Выбрать лагерь и обзавестись друзьями не менее важно, чем достать меч.",
+      "source": "https://store.steampowered.com/app/1297900/?cc=ru&l=russian",
+      "cta": "Проверить цену ↗",
+      "priceRub": 1619,
+      "priceRegion": "RU"
+    },
+    {
+      "title": "Clair Obscur: Expedition 33",
+      "store": "Epic Games Store",
+      "region": "Витрина США",
+      "value": "−20%",
+      "start": "2026-12-10T16:00:00Z",
+      "end": "2027-01-07T16:00:00Z",
+      "description": "Уклониться или парировать? Одна реакция меняет исход пошагового боя.",
+      "source": "https://store.epicgames.com/p/expedition-33-b3240d",
+      "shop": "https://store.epicgames.com/sales-and-specials/holiday-sale",
+      "cta": "Страница игры ↗"
+    },
+    {
+      "title": "ARC Raiders",
+      "store": "Epic Games Store",
+      "region": "Витрина США",
+      "value": "−50%",
+      "start": "2026-12-10T16:00:00Z",
+      "end": "2027-01-07T16:00:00Z",
+      "description": "Добыча уже в рюкзаке, а до эвакуации ещё надо дойти: на поверхности бродят машины и другие игроки.",
+      "source": "https://store.epicgames.com/p/arc-raiders",
+      "shop": "https://store.epicgames.com/sales-and-specials/holiday-sale",
+      "cta": "Страница игры ↗"
+    },
+    {
+      "title": "SnowRunner",
+      "store": "Epic Games Store",
+      "region": "Витрина США",
+      "value": "−60%",
+      "start": "2026-12-10T16:00:00Z",
+      "end": "2027-01-07T16:00:00Z",
+      "description": "Переправа через грязь с тяжёлым грузом становится головоломкой для всего чата.",
+      "source": "https://store.epicgames.com/p/snowrunner",
+      "shop": "https://store.epicgames.com/sales-and-specials/holiday-sale",
+      "cta": "Страница игры ↗"
+    },
+    {
+      "title": "Overcooked! 2",
+      "store": "Epic Games Store",
+      "region": "Витрина США",
+      "value": "−75%",
+      "start": "2026-12-10T16:00:00Z",
+      "end": "2027-01-07T16:00:00Z",
+      "description": "Проверка команды ужином: пока один режет, другой ищет сковороду.",
+      "source": "https://store.epicgames.com/p/overcooked-2",
+      "shop": "https://store.epicgames.com/sales-and-specials/holiday-sale",
+      "cta": "Страница игры ↗"
+    },
+    {
+      "title": "Hades II",
+      "store": "Epic Games Store",
+      "region": "Витрина США",
+      "value": "−30%",
+      "start": "2026-12-10T16:00:00Z",
+      "end": "2027-01-07T16:00:00Z",
+      "description": "Одна попытка, один новый дар богов: зрители выбирают, вокруг чего строить следующий забег.",
+      "source": "https://store.epicgames.com/p/hades-ii",
+      "shop": "https://store.epicgames.com/sales-and-specials/holiday-sale",
+      "cta": "Страница игры ↗"
+    },
+    {
+      "title": "Jurassic World Evolution 3",
+      "store": "Epic Games Store",
+      "region": "Витрина США",
+      "value": "−50%",
+      "start": "2026-12-10T16:00:00Z",
+      "end": "2027-01-07T16:00:00Z",
+      "description": "Успеете замкнуть ограду раньше, чем динозавр доберётся до гостей?",
+      "source": "https://store.epicgames.com/p/jurassic-world-evolution-3-5017ec",
+      "shop": "https://store.epicgames.com/sales-and-specials/holiday-sale",
+      "cta": "Страница игры ↗"
+    },
+    {
+      "title": "Epic Holiday Sale",
+      "store": "Epic Games Store",
+      "region": "Международная витрина (США)",
+      "start": "2026-12-10T16:00:00Z",
+      "end": "2027-01-07T16:00:00Z",
+      "description": "Battlefield 6 −75%, ARC Raiders −50%, CONTROL Resonant −20% в подборке самого магазина. Это проценты американской витрины, не обещание цены или доступности для РФ.",
+      "source": "https://store.epicgames.com/news/epic-games-holiday-sale-2026-buyers-guide?lang=en-US",
+      "shop": "https://store.epicgames.com/sales-and-specials/holiday-sale"
+    },
+    {
+      "title": "GOG Winter Sale",
+      "store": "GOG",
+      "region": "За пределами РФ и Беларуси",
+      "dateLabel": "С 11 декабря до 3 января, 12:00",
+      "end": "2027-01-03T08:00:00Z",
+      "description": "DRM-free игры на международной витрине. Покупки из России и Беларуси приостановлены: местную цену здесь не обещаем.",
+      "source": "https://www.gog.com/pressroom/three-final-fantasy-adventures-arrive-on-gog-kickstarting-the-gog-winter-sale/",
+      "shop": "https://www.gog.com/en/winter-sale"
     }
   ]
 }

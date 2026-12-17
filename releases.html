@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101016">
-  <meta name="description" content="Игровой радар Alt+F4: ожидаемые релизы недели, даты выхода, кадры из игр и ссылки на Steam. Выбирай, во что сыграть дальше.">
-  <title>Скоро выйдут игры — Alt+F4</title>
+  <meta name="description" content="Игровой радар Alt+F4: релизы двух недель, главные игровые события и проверенные скидки.">
+  <title>Игровой радар: релизы и скидки — Alt+F4</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="releases.css">
-  <script src="releases.js?v=20261214-telegram" defer></script>
+  <link rel="stylesheet" href="releases.css?v=20261217-radar-live">
+  <script src="releases.js?v=20261217-radar-live" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Перейти к релизам</a>
@@ -27,12 +27,12 @@
       <div class="wrap releases-hero-inner">
         <div class="releases-hero-copy">
           <p class="eyebrow">ALT+F4 / ИГРОВОЙ РАДАР</p>
-          <h1 id="pageTitle">Что выходит<br><span>на неделе?</span></h1>
-          <p>Новые миры на подходе. Мы отобрали игры, к которым хочется присмотреться, и собрали всё важное на одной странице.</p>
-          <a class="button primary" href="#games">Листать игры <span aria-hidden="true">↓</span></a>
+          <h1 id="pageTitle">Во что<br><span>сыграем?</span></h1>
+          <p>Два вечера на большие премьеры или один тихий стрим на знакомой игре? Выбирай по настроению: здесь новые игры, возвращения старых любимцев и предложения магазинов.</p>
+          <a class="button primary" href="#games">К релизам ↓</a> <a class="button radar-secondary" href="#offers">К скидкам ↓</a>
         </div>
-        <div class="week-display" aria-label="Неделя подборки">
-          <span class="week-display-label">НА РАДАРЕ / НЕДЕЛЯ</span>
+        <div class="week-display" aria-label="Период подборки">
+          <span class="week-display-label">НА РАДАРЕ / ДВЕ НЕДЕЛИ</span>
           <strong id="weekRange">— / —</strong>
           <span id="weekMonth" class="week-display-month">Загружаем подборку</span>
           <span class="week-display-mark" aria-hidden="true">✳</span>
@@ -41,13 +41,15 @@
       </div>
       <div class="releases-hero-strip"><div class="wrap"><span>НОВЫЕ ИГРЫ</span><span>НОВЫЕ ИСТОРИИ</span><span>ТВОЙ СЛЕДУЮЩИЙ ВЕЧЕР</span></div></div>
     </section>
-    <section class="wrap releases-content" id="games" aria-labelledby="gamesTitle">
-      <div class="releases-heading"><div><p class="eyebrow">БЛИЖАЙШИЕ РЕЛИЗЫ</p><h2 id="gamesTitle">На что обратить внимание<span class="accent">.</span></h2></div><p id="issueMeta" class="issue-meta" aria-live="polite">Загружаем игры…</p></div>
+    <nav class="wrap radar-index" aria-label="По выпуску"><a href="#headlines">01 / Главное</a><a href="#games">02 / По датам</a><a href="#offers">03 / Выгодно</a></nav>
+<section id="headlines" class="wrap radar-section" aria-labelledby="headlineTitle"><p class="eyebrow">01 / ВЫБОР РЕДАКЦИИ</p><h2 id="headlineTitle">Главное на радаре<span class="accent">.</span></h2><p class="radar-intro">Не только новые игры: вот ради чего стоит вернуться в знакомый мир.</p><div id="headlineList" class="radar-highlights"></div></section>
+<section class="wrap releases-content" id="games" aria-labelledby="gamesTitle">
+      <div class="releases-heading"><div><p class="eyebrow">02 / КАЛЕНДАРЬ РЕЛИЗОВ</p><h2 id="gamesTitle">Новинки по датам<span class="accent">.</span></h2></div><p id="issueMeta" class="issue-meta" aria-live="polite">Загружаем игры…</p></div>
       <p class="issue-message" id="issueMessage" role="status" hidden></p>
-      <div id="releaseDays" class="release-days"></div>
+      <div id="weekLinks" class="week-links"></div><div id="releaseDays" class="release-days"></div>
       <p class="release-footnote" id="releaseNote" hidden>Даты указаны по страницам Steam на момент проверки и могут измениться. В разных регионах дата на витрине Steam иногда отличается.</p>
     </section>
-    <section class="wrap releases-outro" aria-labelledby="outroTitle"><div><p class="eyebrow">А ДАЛЬШЕ?</p><h2 id="outroTitle">Игры интереснее, когда есть<br><span class="accent">с кем их обсудить.</span></h2><p>Загляни к нашим стримерам. Возможно, кто-то уже присмотрел ту самую игру на вечер.</p></div><a class="button primary" href="index.html#streamers">Познакомиться со стримерами ↗</a></section>
+    <section id="offers" class="wrap radar-section" aria-labelledby="offersTitle"><p class="eyebrow">03 / ПРЕДЛОЖЕНИЯ МАГАЗИНОВ</p><h2 id="offersTitle">Выгодно<span class="accent">.</span></h2><p class="radar-intro">У каждой цены есть регион и источник. Анонсы отделены от действующих предложений. Время указано для Саратова (МСК+1).</p><div class="radar-filter-stack"><div class="radar-filters" role="group" aria-labelledby="storeFilterLabel"><span id="storeFilterLabel" class="radar-filter-name">Магазин</span><button data-store="all" type="button" aria-pressed="true">Все магазины</button><button data-store="Steam" type="button" aria-pressed="false">Steam</button><button data-store="Epic Games Store" type="button" aria-pressed="false">Epic</button><button data-store="GOG" type="button" aria-pressed="false">GOG</button></div><div class="radar-filters" role="group" aria-labelledby="budgetFilterLabel" aria-describedby="budgetHelp"><span id="budgetFilterLabel" class="radar-filter-name">Бюджет</span><button data-budget="all" type="button" aria-pressed="true">Любая цена</button><button data-budget="300" type="button" aria-pressed="false">До 300 ₽</button><button data-budget="500" type="button" aria-pressed="false">До 500 ₽</button><button data-budget="1000" type="button" aria-pressed="false">До 1 000 ₽</button><button data-budget="2000" type="button" aria-pressed="false">До 2 000 ₽</button></div><p id="budgetHelp" class="radar-budget-help">Лимиты включают указанную сумму. В них попадают только действующие предложения с подтверждённой ценой в рублях для России.</p></div><p id="offerCount" class="offer-count" role="status" aria-atomic="true"></p><div id="offerList"></div></section><section class="wrap releases-outro" aria-labelledby="outroTitle"><div><p class="eyebrow">А ДАЛЬШЕ?</p><h2 id="outroTitle">Игры интереснее, когда есть<br><span class="accent">с кем их обсудить.</span></h2><p>Загляни к нашим стримерам. Возможно, кто-то уже присмотрел ту самую игру на вечер.</p></div><a class="button primary" href="index.html#streamers">Познакомиться со стримерами ↗</a></section>
     <noscript><div class="wrap notice">Для загрузки подборки игр включи JavaScript в браузере.</div></noscript>
   </main>
   <footer><div class="wrap foot"><a class="brand" href="index.html#home" aria-label="Alt+F4, главная">ALT<span class="brand-plus">+</span>F4</a><span>Хорошая игра — только начало.</span><small>© <span id="year">2026</span> Alt+F4</small></div></footer>

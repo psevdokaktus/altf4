@@ -41,7 +41,7 @@
         typeof game.genre !== 'string' || !game.genre.trim() ||
         typeof game.description !== 'string' || !game.description.trim()) throw new Error('Неполная карточка игры');
     dateFromISO(game.date);
-    if (game.date < start || game.date > end) throw new Error('Релиз не входит в неделю');
+    if (game.date < start || game.date > end) throw new Error('Дата вне выпуска');
     try {
       const steam = new URL(game.steam);
       const image = new URL(game.screenshot);
@@ -90,67 +90,110 @@
     return article;
   }
 
-  function render(issue) {
-    const start = dateFromISO(issue.weekStart);
-    const end = dateFromISO(issue.weekEnd);
-    const updated = dateFromISO(issue.updatedAt);
-    if (end.getTime() - start.getTime() !== 6 * 86400000 || !Array.isArray(issue.games) || !issue.games.length) throw new Error('Неверные данные недели');
-    const unique = new Set();
-    issue.games.forEach(game => {
-      checkGame(game, issue.weekStart, issue.weekEnd);
-      if (unique.has(game.steam)) throw new Error('Повтор игры');
-      unique.add(game.steam);
-    });
 
-    $('weekRange').textContent = `${String(start.getUTCDate()).padStart(2, '0')} / ${String(end.getUTCDate()).padStart(2, '0')}`;
-    $('weekMonth').textContent = start.getUTCMonth() === end.getUTCMonth()
-      ? `${monthFormat.format(start)} ${end.getUTCFullYear()}`
-      : `${monthFormat.format(start)} — ${monthFormat.format(end)} ${end.getUTCFullYear()}`;
-    $('issueMeta').textContent = `${issue.games.length} ${issue.games.length === 1 ? 'игра' : issue.games.length < 5 ? 'игры' : 'игр'} · проверено ${fullFormat.format(updated)}`;
+  function safeLink(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}}
+  function external(label,url){const a=element('a','radar-link',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+  function makeArt(item,n){if(!safeLink(item.image))return null;const im=element('img','news-art'); im.src=item.image;im.alt='';im.loading=n<2?'eager':'lazy';im.decoding='async';im.width=640;im.height=340;im.addEventListener('error',()=>im.hidden=true,{once:true});return im}
+  function headlines(items=[]){const out=$('headlineList');for(const [n,it] of items.entries()){if(!it.title||!safeLink(it.source))continue;const box=element('article','news-card');const im=makeArt(it,n);if(im)box.append(im);box.append(element('span','chip',it.type+' · '+it.platform),element('h3','',it.title),element('span','radar-date',it.dateLabel),element('p','',it.description),external('Подробнее ↗',it.source));if(n<4)out.append(box);else {let details=out.parentElement.querySelector('.more-news');if(!details){details=element('details','more-news');details.append(element('summary','','Ещё события выпуска ('+(items.length-4)+')'),element('div','radar-highlights'));out.after(details)}details.querySelector('div').append(box)}}}
+  const sar=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Saratov',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 
-    const today = new Date().toLocaleDateString('sv-SE');
-    if (today > issue.weekEnd) {
-      const warning = $('issueMessage');
-      warning.textContent = 'Неделя этой подборки закончилась. Новую подборку ещё готовим; перед покупкой проверь актуальную дату в Steam.';
-      warning.hidden = false;
+  const budgetCaps=[300,500,1000,2000];
+  const rubles=new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',minimumFractionDigits:0,maximumFractionDigits:2});
+  const getPriceRub=it=>it.priceRegion==='RU' && Number.isFinite(it.priceRub) && it.priceRub>=0 ? it.priceRub : null;
+  let previousDealsView=null;
+  function renderOffers(items,filter,asOf){
+    const target=$('offerList');
+    const lists={now:[],soon:[],check:[],ended:[]};
+    const now=asOf??Date.now();
+    const cap=filter.budget==='all'?null:Number(filter.budget);
+    for(const it of items){
+      if(!it || !it.title || !safeLink(it.source) || (filter.store!=='all' && it.store!==filter.store)) continue;
+      const a=Date.parse(it.start), b=Date.parse(it.end);
+      if((it.end&&!Number.isFinite(b)) || (it.start&&!Number.isFinite(a))) continue;
+      const key=Number.isFinite(b)&&now>=b?'ended':Number.isFinite(a)&&now<a?'soon':it.scheduled?'check':'now';
+      const priceRub=getPriceRub(it);
+      const eligible=key==='now' && Number.isFinite(b) && priceRub!==null;
+      if(cap!==null && (!eligible || priceRub>cap)) continue;
+      lists[key].push({it,eligible,priceRub});
     }
-
-    const grouped = new Map();
-    [...issue.games].sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title, 'ru')).forEach(game => {
-      if (!grouped.has(game.date)) grouped.set(game.date, []);
-      grouped.get(game.date).push(game);
-    });
-    const fragment = document.createDocumentFragment();
-    let first = true;
-    for (const [dateText, games] of grouped) {
-      const date = dateFromISO(dateText);
-      const section = element('section', 'release-day');
-      const head = element('div', 'release-day-head');
-      const labels = element('div');
-      const heading = element('h3', '', dayFormat.format(date));
-      labels.append(heading, element('p', '', `${monthFormat.format(date)} ${date.getUTCFullYear()}`));
-      head.append(element('span', 'release-day-num', String(date.getUTCDate()).padStart(2, '0')), labels);
-      const grid = element('div', 'release-grid');
-      for (const game of games) { grid.append(card(game, first)); first = false; }
-      section.append(head, grid);
-      fragment.append(section);
+    const view=JSON.stringify([filter.store,filter.budget,lists]);
+    if(view===previousDealsView) return;
+    previousDealsView=view;
+    const frag=document.createDocumentFragment();
+    let matches=0;
+    for(const [key,caption] of Object.entries({now:'Уже действует',soon:'Анонсировано',check:'Наступил срок анонса: проверьте цену',ended:'Завершилось'})){
+      if(!lists[key].length)continue;
+      matches+=lists[key].length;
+      const group=element('section','offer-group '+key);
+      group.append(element('h3','',caption));
+      const grid=element('div','offer-grid');
+      for(const {it,eligible,priceRub} of lists[key]){
+        const e=element('article','offer-card');
+        const chips=element('div','offer-chip-row');
+        chips.append(element('span','chip',it.store+' · '+it.region));
+        const tag=eligible?budgetCaps.find(n=>priceRub<=n):null;
+        if(tag) chips.append(element('span','offer-budget-tag','До '+rubles.format(tag)));
+        e.append(chips,element('h4','',it.title));
+        const priceInfo=eligible || key==='ended' ? priceRub : null;
+        const offerValue=[it.value,priceInfo===null?null:rubles.format(priceInfo)].filter(Boolean).join(' · ');
+        if(offerValue) e.append(element('strong','',(it.scheduled&&key==='soon'?'Анонс: ':it.scheduled?'По анонсу: ':'')+offerValue));
+        e.append(element('p','',it.description));
+        let dates=it.dateLabel||''; if(!dates)dates=(it.start?'С '+sar.format(Date.parse(it.start)):'')+(it.end?' до '+sar.format(Date.parse(it.end)):'');
+        if(dates)e.append(element('span','offer-status',dates));
+        const links=element('div','radar-links');
+        links.append(external(it.cta||'Источник ↗',it.source));
+        if(safeLink(it.shop)&&it.shop!==it.source)links.append(external('В магазин ↗',it.shop));
+        e.append(links);grid.append(e);
+      }
+      group.append(grid);frag.append(group);
     }
-    days.replaceChildren(fragment);
-    $('releaseNote').hidden = false;
-    if (suggestionService) {
-      import('./suggestions.mjs').then(({ mountSuggestions }) => mountSuggestions(days, suggestionService))
-        .catch(() => { /* An optional service must never block the release list. */ });
+    const count='Найдено предложений: '+matches;
+    if($('offerCount').textContent!==count) $('offerCount').textContent=count;
+    if(!matches){
+      const empty=element('div','offer-empty');
+      empty.append(element('p','',cap!==null?'Нет действующих предложений с подтверждённой ценой до '+rubles.format(cap)+' для выбранного магазина.':'Для выбранного магазина в этом выпуске пока нет предложений.'));
+      if(filter.store!=='all' || cap!==null){
+        const reset=element('button','','Сбросить фильтры');reset.type='button';
+        reset.addEventListener('click',filter.reset);empty.append(reset);
+      }
+      frag.append(empty);
     }
+    target.replaceChildren(frag);
   }
-
-  fetch('releases.json', { cache: 'no-store' })
-    .then(response => { if (!response.ok) throw new Error('Подборка недоступна'); return response.json(); })
-    .then(render)
-    .catch(() => {
-      $('issueMeta').textContent = 'Подборка временно недоступна';
-      const message = $('issueMessage');
-      message.textContent = 'Не удалось загрузить список игр. Обнови страницу чуть позже.';
-      message.classList.add('is-error');
-      message.hidden = false;
-    });
+  function setupOfferFilters(offers){
+    const stores=[...document.querySelectorAll('#offers [data-store]')];
+    const budgets=[...document.querySelectorAll('#offers [data-budget]')];
+    const filter={store:'all',budget:'all',reset:()=>{
+      filter.store='all';filter.budget='all';apply();
+      budgets.find(b=>b.dataset.budget==='all').focus();
+    }};
+    const apply=()=>{
+      stores.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.store===filter.store)));
+      budgets.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.budget===filter.budget)));
+      renderOffers(offers,filter);
+    };
+    stores.forEach(b=>b.addEventListener('click',()=>{filter.store=b.dataset.store;apply()}));
+    budgets.forEach(b=>b.addEventListener('click',()=>{filter.budget=b.dataset.budget;apply()}));
+    apply();
+    if(offers.length)setInterval(apply,60000);
+  }
+  function render(issue){
+    const start=dateFromISO(issue.weekStart),end=dateFromISO(issue.weekEnd),updated=dateFromISO(issue.updatedAt);
+    const span=(end-start)/86400000;if(![6,13].includes(span)||!Array.isArray(issue.games))throw new Error('Некорректный период');
+    const seen=new Set(),games=issue.games.filter(g=>{try{checkGame(g,issue.weekStart,issue.weekEnd);const id=new URL(g.steam).pathname.match(/^\/app\/(\d+)\//)[1];if(seen.has(id))return false;seen.add(id);return true}catch{return false}});
+    $('weekRange').textContent=start.getUTCDate()+' / '+end.getUTCDate();$('weekMonth').textContent=monthFormat.format(start)+' '+end.getUTCFullYear();
+    $('issueMeta').textContent='Игр в календаре: '+games.length+' · проверено '+fullFormat.format(updated);
+    const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Saratov'});if(today>issue.weekEnd){$('issueMessage').hidden=false;$('issueMessage').textContent='Выпуск завершён. Даты и цены проверяйте на странице магазина.'}
+    const groups=new Map();for(const g of games.sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title,'ru'))){if(!groups.has(g.date))groups.set(g.date,[]);groups.get(g.date).push(g)}
+    const fragment=document.createDocumentFragment();let week=-1,first=true;const nav=$('weekLinks');
+    for(const [dateText,entries] of groups){const d=dateFromISO(dateText);const idx=Math.floor((d-start)/(7*86400000));
+      if(idx!==week){week=idx;const f=new Date(+start+idx*7*86400000),l=new Date(+f+6*86400000),label=f.getUTCDate()+'–'+fullFormat.format(l),id='radar-week-'+(idx+1);const h=element('h3','radar-week',label);h.id=id;fragment.append(h);const jump=element('a','',label);jump.href='#'+id;nav.append(jump)}
+      const section=element('section','release-day'),hd=element('div','release-day-head'),lab=element('div');lab.append(element('h4','',dayFormat.format(d)),element('p','',monthFormat.format(d)+' '+d.getUTCFullYear()));hd.append(element('span','release-day-num',String(d.getUTCDate()).padStart(2,'0')),lab);const grid=element('div','release-grid');for(const g of entries){grid.append(card(g,first));first=false}section.append(hd,grid);fragment.append(section);}
+    days.replaceChildren(fragment);$('releaseNote').hidden=false;
+    headlines(Array.isArray(issue.highlights)?issue.highlights:[]);
+    setupOfferFilters(Array.isArray(issue.offers)?issue.offers:[]);
+    if(window.__ALT_PREVIEW__){document.querySelectorAll('a[href^="index.html"]').forEach(a=>a.href='https://psevdokaktus.github.io/altf4/'+a.getAttribute('href'))}
+    if(suggestionService){import('./suggestions.mjs').then(({mountSuggestions})=>mountSuggestions(days,suggestionService)).catch(()=>{});}
+  }
+  Promise.resolve().then(()=>window.__RADAR_EMBEDDED__||fetch('releases.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()})).then(render).catch(()=>{ $('issueMeta').textContent='Подборка временно недоступна';$('issueMessage').hidden=false;$('issueMessage').textContent='Не удалось загрузить список. Пожалуйста, обнови страницу.';});
 })();
