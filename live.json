@@ -1,52 +1,49 @@
 {
-  "updatedAt": "2026-12-16T19:30:29.790084+00:00",
+  "updatedAt": "2026-12-17T01:00:10.226884+00:00",
   "channels": {
     "anyavishlive": {
-      "status": "live",
-      "checkedAt": "2026-12-16T19:30:01.932616+00:00",
-      "uptime": "3 hours, 35 minutes, 25 seconds",
-      "viewers": 8,
-      "game": "Resident Evil 4"
+      "status": "offline",
+      "checkedAt": "2026-12-17T00:59:57.963761+00:00"
     },
     "flegmagoo": {
       "status": "offline",
-      "checkedAt": "2026-12-16T19:30:11.408972+00:00"
+      "checkedAt": "2026-12-17T00:59:59.094795+00:00"
     },
     "foggyaries": {
       "status": "offline",
-      "checkedAt": "2026-12-16T19:30:03.890830+00:00"
+      "checkedAt": "2026-12-17T01:00:00.188166+00:00"
     },
     "foxevilblack": {
       "status": "offline",
-      "checkedAt": "2026-12-16T19:30:14.304651+00:00"
+      "checkedAt": "2026-12-17T01:00:01.903776+00:00"
     },
     "helga_hide": {
       "status": "offline",
-      "checkedAt": "2026-12-16T19:30:15.558494+00:00"
+      "checkedAt": "2026-12-17T01:00:02.741695+00:00"
     },
     "opentori": {
       "status": "offline",
-      "checkedAt": "2026-12-16T19:30:15.481781+00:00"
+      "checkedAt": "2026-12-17T01:00:04.088991+00:00"
     },
     "pendrrag0nx": {
       "status": "offline",
-      "checkedAt": "2026-12-16T19:30:14.792296+00:00"
+      "checkedAt": "2026-12-17T01:00:05.751816+00:00"
     },
     "psevdokaktus": {
       "status": "offline",
-      "checkedAt": "2026-12-16T19:30:15.722351+00:00"
+      "checkedAt": "2026-12-17T01:00:06.326257+00:00"
     },
     "tonespire": {
       "status": "offline",
-      "checkedAt": "2026-12-16T19:30:16.956647+00:00"
+      "checkedAt": "2026-12-17T01:00:07.579279+00:00"
     },
     "vladikradi": {
       "status": "offline",
-      "checkedAt": "2026-12-16T19:30:28.005379+00:00"
+      "checkedAt": "2026-12-17T01:00:08.811042+00:00"
     },
     "wdable": {
       "status": "offline",
-      "checkedAt": "2026-12-16T19:30:19.579253+00:00"
+      "checkedAt": "2026-12-17T01:00:10.226350+00:00"
     }
   },
   "source": "github-pages"
