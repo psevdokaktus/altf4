@@ -1,58 +1,49 @@
 {
-  "updatedAt": "2026-12-20T13:50:21.542478+00:00",
+  "updatedAt": "2026-12-20T17:58:35.342792+00:00",
   "channels": {
     "anyavishlive": {
-      "status": "live",
-      "checkedAt": "2026-12-20T13:50:02.305702+00:00",
-      "uptime": "2 hours, 44 minutes, 55 seconds",
-      "viewers": 11,
-      "game": "Just Chatting"
+      "status": "offline",
+      "checkedAt": "2026-12-20T17:58:23.383637+00:00"
     },
     "flegmagoo": {
       "status": "offline",
-      "checkedAt": "2026-12-20T13:50:03.416315+00:00"
+      "checkedAt": "2026-12-20T17:58:24.504681+00:00"
     },
     "foggyaries": {
       "status": "offline",
-      "checkedAt": "2026-12-20T13:50:04.624387+00:00"
+      "checkedAt": "2026-12-20T17:58:25.714313+00:00"
     },
     "foxevilblack": {
       "status": "offline",
-      "checkedAt": "2026-12-20T13:50:05.814215+00:00"
+      "checkedAt": "2026-12-20T17:58:26.918077+00:00"
     },
     "helga_hide": {
       "status": "offline",
-      "checkedAt": "2026-12-20T13:50:07.017446+00:00"
+      "checkedAt": "2026-12-20T17:58:28.122177+00:00"
     },
     "opentori": {
       "status": "offline",
-      "checkedAt": "2026-12-20T13:50:08.219413+00:00"
+      "checkedAt": "2026-12-20T17:58:29.301859+00:00"
     },
     "pendrrag0nx": {
-      "status": "live",
-      "checkedAt": "2026-12-20T13:50:09.457417+00:00",
-      "uptime": "2 hours, 45 minutes, 5 seconds",
-      "viewers": 6,
-      "game": "The Quarry"
+      "status": "offline",
+      "checkedAt": "2026-12-20T17:58:30.526555+00:00"
     },
     "psevdokaktus": {
       "status": "offline",
-      "checkedAt": "2026-12-20T13:50:10.649829+00:00"
+      "checkedAt": "2026-12-20T17:58:31.751596+00:00"
     },
     "tonespire": {
-      "status": "live",
-      "checkedAt": "2026-12-20T13:50:11.831103+00:00",
-      "uptime": "2 hours, 22 minutes, 9 seconds",
-      "viewers": 2,
-      "game": "Kingdom Come: Deliverance"
+      "status": "offline",
+      "checkedAt": "2026-12-20T17:58:32.901600+00:00"
     },
     "vladikradi": {
       "status": "offline",
-      "checkedAt": "2026-12-20T13:50:13.017189+00:00"
+      "checkedAt": "2026-12-20T17:58:34.102116+00:00"
     },
     "wdable": {
       "status": "offline",
-      "checkedAt": "2026-12-20T13:50:14.215871+00:00"
+      "checkedAt": "2026-12-20T17:58:35.342384+00:00"
     }
   },
   "source": "github-pages"
