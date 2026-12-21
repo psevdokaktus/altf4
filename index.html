@@ -10,19 +10,19 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="profile.css?v=studio3">
   <script src="profile-config.js" defer></script>
-  <script src="members.js?v=4897661" defer></script>
-  <script src="app.js?v=studio3" defer></script>
+  <script src="members.js?v=friends2" defer></script>
+  <script src="app.js?v=friends1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Перейти к содержимому</a>
   <header class="top">
     <div class="wrap nav">
       <a class="brand" href="#home" aria-label="Alt+F4, главная"><span class="brand-mark" aria-hidden="true">A+</span><span>ALT<span class="brand-plus">+</span>F4</span></a>
-      <nav class="navlinks" aria-label="Основная навигация"><a href="#on-air">Эфиры <span class="nav-live" id="navLive" hidden></span></a><a href="#streamers">Стримеры</a><a href="releases.html">Релизы игр</a><a href="#about">О нас</a></nav>
+      <nav class="navlinks" aria-label="Основная навигация"><a href="#on-air">Эфиры <span class="nav-live" id="navLive" hidden></span></a><a href="#streamers">Стримеры</a><a href="#friends">Друзья</a><a href="releases.html">Релизы игр</a><a href="#about">О нас</a></nav>
       <button class="button surprise" id="surprise" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" transform="rotate(-10 12 12)"/><circle cx="9" cy="8" r=".8"/><circle cx="15" cy="16" r=".8"/><circle cx="12" cy="12" r=".8"/></svg>Удиви меня</button>
       <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Открыть меню"><span></span><span></span></button>
     </div>
-    <nav class="mobile-nav wrap" id="mobileNav" aria-label="Мобильная навигация" hidden><a href="#on-air">Эфиры</a><a href="#streamers">Стримеры</a><a href="releases.html">Релизы игр</a><a href="#about">О нас</a></nav>
+    <nav class="mobile-nav wrap" id="mobileNav" aria-label="Мобильная навигация" hidden><a href="#on-air">Эфиры</a><a href="#streamers">Стримеры</a><a href="#friends">Друзья</a><a href="releases.html">Релизы игр</a><a href="#about">О нас</a></nav>
   </header>
   <main id="content">
     <div id="home">
@@ -71,6 +71,10 @@
         <div class="filter-line"><div id="filters" class="filters" aria-label="Жанры"></div><button id="moreGenres" class="more-genres" type="button" aria-expanded="false" aria-controls="filters">Все жанры</button></div>
         <div class="catalog-summary"><span id="resultCount" role="status"></span><button id="resetFilters" class="text-link" type="button" hidden>Сбросить фильтры</button></div>
         <div id="cards" class="member-grid"></div>
+      </section>
+      <section class="wrap catalog" id="friends" aria-labelledby="friendsTitle">
+        <div class="sectionhead"><div><p class="eyebrow">ОСТАЁМСЯ НА СВЯЗИ</p><h2 id="friendsTitle">Друзья <span class="accent">Alt+F4</span></h2></div><p class="section-description">Знакомые авторы, за чьими эфирами мы по-прежнему следим.</p></div>
+        <div id="friendCards" class="member-grid"></div>
       </section>
       <section id="about" class="about" aria-labelledby="aboutTitle"><div class="wrap about-inner"><div class="about-emblem" aria-hidden="true"><span>ALT</span><span>+F4</span></div><div class="about-copy"><p class="eyebrow">ЗНАКОМЬСЯ, ALT+F4</p><h2 id="aboutTitle">Одна команда.<br>Много поводов остаться.</h2><p>Мы — сообщество независимых стримеров. Проходим игры, собираемся в коопы, пугаемся, спорим с боссами и общаемся с чатом. У каждого свой канал. Вместе — больше историй.</p><p class="about-invite">Выбирай эфир. Устраивайся поудобнее. Ты в компании.</p><a class="button primary" href="#streamers">Познакомиться с авторами</a></div></div></section>
     </div>

@@ -4,6 +4,11 @@ const config = window.ALT_F4 || { preview: false, members: [] };
 const allMembers = (Array.isArray(config.members) ? config.members : []).filter(m => m && typeof m.name === 'string');
 const members = allMembers.filter(m => config.preview || !m.draft);
 const published = allMembers.filter(m => !m.draft);
+// Affiliation affects catalogue placement, not publication, live checks or profile URLs.
+const isFriend = m => m?.communityStatus === 'friend';
+const currentMembers = members.filter(m => !isFriend(m));
+const friends = members.filter(isFriend);
+const currentPublished = published.filter(m => !isFriend(m));
 const $ = id => document.getElementById(id);
 const colors = ['#6b4c97', '#386976', '#80566c', '#675579', '#55766d', '#87636b', '#4b6986', '#655294', '#816849'];
 const LIVE_URL = (window.ALT_F4_PROFILE_API || '').replace(/\/$/, '') + '/v1/live';
@@ -109,7 +114,7 @@ async function loadPortraits() {
       changed = true;
     }
     if (changed) {
-      $('heroAvatars').replaceChildren(...published.slice(0, 4).map(m => avatar(m)));
+      $('heroAvatars').replaceChildren(...currentPublished.slice(0, 4).map(m => avatar(m)));
       render();
     }
   } catch { /* Local portraits remain available without the profile service. */ }
@@ -262,7 +267,7 @@ function makeCard(m) {
   if (m.draft) heading.textContent = m.name;
   else { const link = el('a', '', m.name); link.href = profileHref(m); link.dataset.focusKey = 'name-' + m.name; heading.append(link); }
   identity.append(heading);
-  if (m.draft || (m.role && m.role !== 'Участник')) identity.append(el('span', 'role', m.draft ? 'Черновик' : m.role));
+  if (m.draft || isFriend(m) || (m.role && m.role !== 'Участник')) identity.append(el('span', 'role', m.draft ? 'Черновик' : isFriend(m) ? 'Друг Alt+F4' : m.role));
   body.append(identity);
   if (live) {
     const details = [typeof s.game === 'string' ? s.game : 'Прямой эфир'];
@@ -317,11 +322,20 @@ function renderCatalog() {
   $('surprise').disabled = !filtered.some(m => !m.draft);
   $('surprise').title = $('surprise').disabled ? 'Нет подходящих стримеров. Измени фильтры.' : 'Случайный стример из выбранных';
   filtered.sort((a, b) => Number(isLive(b)) - Number(isLive(a)));
-  $('resultCount').textContent = 'Показано ' + filtered.length + ' из ' + members.length + (selectedMood ? ' · ' + MOODS[selectedMood].label : '');
+  const teamMatches = filtered.filter(m => !isFriend(m));
+  const friendMatches = filtered.filter(isFriend);
+  $('resultCount').textContent = 'Участники: ' + teamMatches.length + ' из ' + currentMembers.length + ' · Друзья: ' + friendMatches.length + ' из ' + friends.length + (selectedMood ? ' · ' + MOODS[selectedMood].label : '');
   $('resetFilters').hidden = !(q || platform !== 'all' || liveOnly || selectedGenre !== 'Все' || selectedMood);
-  const signature = JSON.stringify([q, platform, liveOnly, selectedGenre, selectedMood, stateSignature(filtered)]);
-  replaceWhenChanged($('cards'), signature, () => {
-    if (filtered.length) return filtered.map(makeCard);
+  const signature = list => JSON.stringify([q, platform, liveOnly, selectedGenre, selectedMood, stateSignature(list)]);
+  replaceWhenChanged($('friendCards'), signature(friendMatches), () => friendMatches.length
+    ? friendMatches.map(makeCard)
+    : [el('p', 'empty', friends.length ? 'Среди друзей нет совпадений с выбранными фильтрами.' : 'Здесь появятся карточки друзей сообщества.')]);
+  replaceWhenChanged($('cards'), signature(teamMatches), () => {
+    if (teamMatches.length) return teamMatches.map(makeCard);
+    if (friendMatches.length) {
+      const empty = el('div', 'empty'), link = el('a', 'text-link', 'Посмотреть в разделе «Друзья Alt+F4»');
+      link.href = '#friends'; empty.append(el('p', '', 'Среди участников совпадений нет.'), link); return [empty];
+    }
     const empty = el('div', 'empty'); empty.append(el('h3', '', liveOnly ? 'Подходящих эфиров пока нет' : 'Пока никого не нашли'), el('p', '', liveOnly ? 'Попробуй убрать фильтр эфиров — в каталоге есть другие авторы.' : 'Попробуй другой запрос или сбрось фильтры.'));
     const reset = el('button', 'button glass', 'Показать всех'); reset.type = 'button'; reset.addEventListener('click', () => { resetFilters(); $('search').focus(); }); empty.append(reset); return [empty];
   });
@@ -388,20 +402,21 @@ function setupProfile() {
   $('home').hidden = true; $('profile').hidden = false;
   document.querySelectorAll('header a[href^="#"],footer a[href^="#"]').forEach(a => a.href = './index.html' + a.getAttribute('href'));
   profileMember = published.find(m => m.name === requestedProfile) || published.find(m => m.name.toLocaleLowerCase('ru') === requestedProfile.toLocaleLowerCase('ru')) || null;
-  const root = $('profile'), back = el('a', 'profile-back', 'Все стримеры'); back.href = './index.html#streamers'; root.append(back);
+  const friend = isFriend(profileMember);
+  const root = $('profile'), back = el('a', 'profile-back', friend ? 'К друзьям Alt+F4' : 'Все стримеры'); back.href = friend ? './index.html#friends' : './index.html#streamers'; root.append(back);
   if (!profileMember) {
     document.title = 'Стример не найден — ALT+F4';
     const err = el('section', 'profile-error'); err.append(el('h1', '', 'Стример не найден'), el('p', '', 'Возможно, карточка скрыта, удалена или ник изменился.'));
     const link = el('a', 'button primary', 'Вернуться в каталог'); link.href = './index.html#streamers'; err.append(link); root.append(err); return;
   }
-  const m = profileMember; document.title = m.name + ' — стример ALT+F4';
+  const m = profileMember; document.title = m.name + (friend ? ' — друг Alt+F4' : ' — стример ALT+F4');
   const edit = el('a', 'profile-edit', 'Оформить свою страницу');
   edit.href = './editor.html';
   const tools = el('div', 'profile-tools'); tools.append(back, edit); root.append(tools);
-  document.querySelector('meta[name="description"]').content = (m.description || m.name + ' — участник Alt+F4').slice(0, 180);
+  document.querySelector('meta[name="description"]').content = (m.description || m.name + (friend ? ' — друг Alt+F4' : ' — участник Alt+F4')).slice(0, 180);
   const hero = el('section', 'profile-hero'); hero.append(el('div', 'profile-banner'));
   const header = el('div', 'profile-header'); header.append(avatar(m));
-  const identity = el('div', 'profile-identity'); identity.append(el('p', 'eyebrow', 'В ТВОЕЙ КОМПАНИИ / ALT+F4'), el('h1', '', m.name), el('p', '', m.role || 'Участник'));
+  const identity = el('div', 'profile-identity'); identity.append(el('p', 'eyebrow', friend ? 'ДРУЗЬЯ / ALT+F4' : 'В ТВОЕЙ КОМПАНИИ / ALT+F4'), el('h1', '', m.name), el('p', '', friend ? 'Друг Alt+F4' : (m.role || 'Участник')));
   const share = el('div', 'profile-share'), button = el('button', 'button', 'Копировать ссылку'); button.type = 'button';
   const message = el('p', 'share-message'); message.setAttribute('role', 'status');
   button.addEventListener('click', async () => {
@@ -471,8 +486,8 @@ async function loadReleaseDates() {
 
 $('year').textContent = new Date().getFullYear();
 $('memberCount').textContent = published.length;
-$('communityCount').textContent = published.length + ' ' + ((published.length % 100 >= 11 && published.length % 100 <= 14) ? 'стримеров' : published.length % 10 === 1 ? 'стример' : [2, 3, 4].includes(published.length % 10) ? 'стримера' : 'стримеров') + ' — знакомься';
-$('heroAvatars').replaceChildren(...published.slice(0, 4).map(m => avatar(m)));
+$('communityCount').textContent = currentPublished.length + ' ' + ((currentPublished.length % 100 >= 11 && currentPublished.length % 100 <= 14) ? 'стримеров' : currentPublished.length % 10 === 1 ? 'стример' : [2, 3, 4].includes(currentPublished.length % 10) ? 'стримера' : 'стримеров') + ' — знакомься';
+$('heroAvatars').replaceChildren(...currentPublished.slice(0, 4).map(m => avatar(m)));
 $('draftNotice').hidden = !config.preview;
 const hasTwitch = twitchLogins.length > 0;
 $('checkLive').hidden = !hasTwitch; $('checkLive').dataset.manualCheck = '';
