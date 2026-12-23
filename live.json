@@ -1,49 +1,52 @@
 {
-  "updatedAt": "2026-12-23T09:11:12.824469+00:00",
+  "updatedAt": "2026-12-23T16:41:10.465307+00:00",
   "channels": {
     "anyavishlive": {
       "status": "offline",
-      "checkedAt": "2026-12-23T09:11:00.901999+00:00"
+      "checkedAt": "2026-12-23T16:40:56.316806+00:00"
     },
     "flegmagoo": {
       "status": "offline",
-      "checkedAt": "2026-12-23T09:11:03.214664+00:00"
+      "checkedAt": "2026-12-23T16:40:57.415314+00:00"
     },
     "foggyaries": {
       "status": "offline",
-      "checkedAt": "2026-12-23T09:11:02.114802+00:00"
+      "checkedAt": "2026-12-23T16:40:58.693247+00:00"
     },
     "foxevilblack": {
       "status": "offline",
-      "checkedAt": "2026-12-23T09:11:04.401383+00:00"
+      "checkedAt": "2026-12-23T16:40:59.759974+00:00"
     },
     "helga_hide": {
       "status": "offline",
-      "checkedAt": "2026-12-23T09:11:05.594615+00:00"
+      "checkedAt": "2026-12-23T16:41:00.989871+00:00"
     },
     "opentori": {
-      "status": "offline",
-      "checkedAt": "2026-12-23T09:11:06.794710+00:00"
+      "status": "live",
+      "checkedAt": "2026-12-23T16:41:02.278158+00:00",
+      "uptime": "4 hours, 37 minutes, 43 seconds",
+      "viewers": 3,
+      "game": "DARK SOULS II: Scholar of the First Sin"
     },
     "pendrrag0nx": {
       "status": "offline",
-      "checkedAt": "2026-12-23T09:11:08.077528+00:00"
+      "checkedAt": "2026-12-23T16:41:03.417074+00:00"
     },
     "psevdokaktus": {
       "status": "offline",
-      "checkedAt": "2026-12-23T09:11:09.198845+00:00"
+      "checkedAt": "2026-12-23T16:41:04.587318+00:00"
     },
     "tonespire": {
       "status": "offline",
-      "checkedAt": "2026-12-23T09:11:10.408918+00:00"
+      "checkedAt": "2026-12-23T16:41:05.907902+00:00"
     },
     "vladikradi": {
       "status": "offline",
-      "checkedAt": "2026-12-23T09:11:11.604894+00:00"
+      "checkedAt": "2026-12-23T16:41:07.020159+00:00"
     },
     "wdable": {
       "status": "offline",
-      "checkedAt": "2026-12-23T09:11:12.824122+00:00"
+      "checkedAt": "2026-12-23T16:41:08.251593+00:00"
     }
   },
   "source": "github-pages"
