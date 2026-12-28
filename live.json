@@ -1,52 +1,49 @@
 {
-  "updatedAt": "2026-12-28T10:26:35.721718+00:00",
+  "updatedAt": "2026-12-28T21:03:18.080598+00:00",
   "channels": {
     "anyavishlive": {
       "status": "offline",
-      "checkedAt": "2026-12-28T10:26:21.170308+00:00"
+      "checkedAt": "2026-12-28T21:03:08.740106+00:00"
     },
     "flegmagoo": {
       "status": "offline",
-      "checkedAt": "2026-12-28T10:26:22.355510+00:00"
+      "checkedAt": "2026-12-28T21:03:09.719128+00:00"
     },
     "foggyaries": {
-      "status": "live",
-      "checkedAt": "2026-12-28T10:26:23.519783+00:00",
-      "uptime": "48 minutes, 47 seconds",
-      "viewers": 8,
-      "game": "Russian Village Simulator"
+      "status": "offline",
+      "checkedAt": "2026-12-28T21:03:08.200295+00:00"
     },
     "foxevilblack": {
       "status": "offline",
-      "checkedAt": "2026-12-28T10:26:24.772826+00:00"
+      "checkedAt": "2026-12-28T21:03:12.824009+00:00"
     },
     "helga_hide": {
       "status": "offline",
-      "checkedAt": "2026-12-28T10:26:25.892456+00:00"
+      "checkedAt": "2026-12-28T21:03:10.696918+00:00"
     },
     "opentori": {
       "status": "offline",
-      "checkedAt": "2026-12-28T10:26:27.110821+00:00"
+      "checkedAt": "2026-12-28T21:03:11.996629+00:00"
     },
     "pendrrag0nx": {
       "status": "offline",
-      "checkedAt": "2026-12-28T10:26:28.334154+00:00"
+      "checkedAt": "2026-12-28T21:03:13.044479+00:00"
     },
     "psevdokaktus": {
       "status": "offline",
-      "checkedAt": "2026-12-28T10:26:29.551072+00:00"
+      "checkedAt": "2026-12-28T21:03:14.450453+00:00"
     },
     "tonespire": {
       "status": "offline",
-      "checkedAt": "2026-12-28T10:26:30.785538+00:00"
+      "checkedAt": "2026-12-28T21:03:15.542412+00:00"
     },
     "vladikradi": {
       "status": "offline",
-      "checkedAt": "2026-12-28T10:26:32.024127+00:00"
+      "checkedAt": "2026-12-28T21:03:16.698302+00:00"
     },
     "wdable": {
       "status": "offline",
-      "checkedAt": "2026-12-28T10:26:33.074486+00:00"
+      "checkedAt": "2026-12-28T21:03:18.080189+00:00"
     }
   },
   "source": "github-pages"
