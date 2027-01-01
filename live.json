@@ -1,52 +1,49 @@
 {
-  "updatedAt": "2027-01-01T18:17:30.076803+00:00",
+  "updatedAt": "2027-01-01T23:45:27.655444+00:00",
   "channels": {
     "anyavishlive": {
       "status": "offline",
-      "checkedAt": "2027-01-01T18:17:06.203968+00:00"
+      "checkedAt": "2027-01-01T23:45:15.342214+00:00"
     },
     "flegmagoo": {
       "status": "offline",
-      "checkedAt": "2027-01-01T18:17:07.449006+00:00"
+      "checkedAt": "2027-01-01T23:45:16.498814+00:00"
     },
     "foggyaries": {
       "status": "offline",
-      "checkedAt": "2027-01-01T18:17:08.524228+00:00"
+      "checkedAt": "2027-01-01T23:45:17.671334+00:00"
     },
     "foxevilblack": {
       "status": "offline",
-      "checkedAt": "2027-01-01T18:17:09.753871+00:00"
+      "checkedAt": "2027-01-01T23:45:18.962105+00:00"
     },
     "helga_hide": {
       "status": "offline",
-      "checkedAt": "2027-01-01T18:17:17.515256+00:00"
+      "checkedAt": "2027-01-01T23:45:20.105147+00:00"
     },
     "opentori": {
-      "status": "live",
-      "checkedAt": "2027-01-01T18:17:16.476912+00:00",
-      "uptime": "51 minutes, 6 seconds",
-      "viewers": 4,
-      "game": "Just Chatting"
+      "status": "offline",
+      "checkedAt": "2027-01-01T23:45:21.351863+00:00"
     },
     "pendrrag0nx": {
       "status": "offline",
-      "checkedAt": "2027-01-01T18:17:17.793069+00:00"
+      "checkedAt": "2027-01-01T23:45:22.626705+00:00"
     },
     "psevdokaktus": {
       "status": "offline",
-      "checkedAt": "2027-01-01T18:17:16.805643+00:00"
+      "checkedAt": "2027-01-01T23:45:23.752549+00:00"
     },
     "tonespire": {
       "status": "offline",
-      "checkedAt": "2027-01-01T18:17:24.296716+00:00"
+      "checkedAt": "2027-01-01T23:45:24.906423+00:00"
     },
     "vladikradi": {
       "status": "offline",
-      "checkedAt": "2027-01-01T18:17:19.148847+00:00"
+      "checkedAt": "2027-01-01T23:45:27.654970+00:00"
     },
     "wdable": {
       "status": "offline",
-      "checkedAt": "2027-01-01T18:17:20.414964+00:00"
+      "checkedAt": "2027-01-01T23:45:27.283636+00:00"
     }
   },
   "source": "github-pages"
