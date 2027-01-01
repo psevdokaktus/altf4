@@ -1,52 +1,55 @@
 {
-  "updatedAt": "2027-01-01T02:46:45.971534+00:00",
+  "updatedAt": "2027-01-01T10:18:23.935573+00:00",
   "channels": {
     "anyavishlive": {
       "status": "offline",
-      "checkedAt": "2027-01-01T02:46:31.740491+00:00"
+      "checkedAt": "2027-01-01T10:18:07.227941+00:00"
     },
     "flegmagoo": {
       "status": "offline",
-      "checkedAt": "2027-01-01T02:46:32.748063+00:00"
+      "checkedAt": "2027-01-01T10:18:09.680121+00:00"
     },
     "foggyaries": {
       "status": "offline",
-      "checkedAt": "2027-01-01T02:46:33.945816+00:00"
+      "checkedAt": "2027-01-01T10:18:08.319327+00:00"
     },
     "foxevilblack": {
       "status": "offline",
-      "checkedAt": "2027-01-01T02:46:35.421746+00:00"
+      "checkedAt": "2027-01-01T10:18:10.766812+00:00"
     },
     "helga_hide": {
-      "status": "offline",
-      "checkedAt": "2027-01-01T02:46:36.514771+00:00"
+      "status": "live",
+      "checkedAt": "2027-01-01T10:18:11.974509+00:00",
+      "uptime": "23 minutes, 52 seconds",
+      "viewers": 12,
+      "game": "Bloodborne"
     },
     "opentori": {
       "status": "offline",
-      "checkedAt": "2027-01-01T02:46:37.642830+00:00"
+      "checkedAt": "2027-01-01T10:18:13.201684+00:00"
     },
     "pendrrag0nx": {
       "status": "offline",
-      "checkedAt": "2027-01-01T02:46:38.862878+00:00"
+      "checkedAt": "2027-01-01T10:18:14.434641+00:00"
     },
     "psevdokaktus": {
       "status": "offline",
-      "checkedAt": "2027-01-01T02:46:40.086801+00:00"
+      "checkedAt": "2027-01-01T10:18:15.605090+00:00"
     },
     "tonespire": {
       "status": "live",
-      "checkedAt": "2027-01-01T02:46:41.285138+00:00",
-      "uptime": "10 hours, 27 minutes, 33 seconds",
-      "viewers": 4,
+      "checkedAt": "2027-01-01T10:18:16.741829+00:00",
+      "uptime": "17 hours, 59 minutes, 8 seconds",
+      "viewers": 5,
       "game": "Resident Evil Village"
     },
     "vladikradi": {
       "status": "offline",
-      "checkedAt": "2027-01-01T02:46:42.507634+00:00"
+      "checkedAt": "2027-01-01T10:18:18.071963+00:00"
     },
     "wdable": {
       "status": "offline",
-      "checkedAt": "2027-01-01T02:46:43.570302+00:00"
+      "checkedAt": "2027-01-01T10:18:19.122331+00:00"
     }
   },
   "source": "github-pages"
