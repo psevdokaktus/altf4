@@ -1,49 +1,55 @@
 {
-  "updatedAt": "2027-01-02T10:54:20.060870+00:00",
+  "updatedAt": "2027-01-02T17:20:45.339014+00:00",
   "channels": {
     "anyavishlive": {
       "status": "offline",
-      "checkedAt": "2027-01-02T10:54:08.047642+00:00"
+      "checkedAt": "2027-01-02T17:20:15.260441+00:00"
     },
     "flegmagoo": {
       "status": "offline",
-      "checkedAt": "2027-01-02T10:54:09.262086+00:00"
+      "checkedAt": "2027-01-02T17:20:16.424151+00:00"
     },
     "foggyaries": {
       "status": "offline",
-      "checkedAt": "2027-01-02T10:54:10.480995+00:00"
+      "checkedAt": "2027-01-02T17:20:17.526071+00:00"
     },
     "foxevilblack": {
-      "status": "offline",
-      "checkedAt": "2027-01-02T10:54:11.668472+00:00"
+      "status": "live",
+      "checkedAt": "2027-01-02T17:20:22.670999+00:00",
+      "uptime": "11 minutes, 41 seconds",
+      "viewers": 5,
+      "game": "Mass Effect Legendary Edition"
     },
     "helga_hide": {
       "status": "offline",
-      "checkedAt": "2027-01-02T10:54:12.918305+00:00"
+      "checkedAt": "2027-01-02T17:20:26.575360+00:00"
     },
     "opentori": {
-      "status": "offline",
-      "checkedAt": "2027-01-02T10:54:14.032365+00:00"
+      "status": "live",
+      "checkedAt": "2027-01-02T17:20:25.048597+00:00",
+      "uptime": "9 minutes, 58 seconds",
+      "viewers": 3,
+      "game": "Just Chatting"
     },
     "pendrrag0nx": {
       "status": "offline",
-      "checkedAt": "2027-01-02T10:54:15.276654+00:00"
+      "checkedAt": "2027-01-02T17:20:22.898576+00:00"
     },
     "psevdokaktus": {
       "status": "offline",
-      "checkedAt": "2027-01-02T10:54:16.471104+00:00"
+      "checkedAt": "2027-01-02T17:20:24.118841+00:00"
     },
     "tonespire": {
       "status": "offline",
-      "checkedAt": "2027-01-02T10:54:17.653104+00:00"
+      "checkedAt": "2027-01-02T17:20:25.422281+00:00"
     },
     "vladikradi": {
       "status": "offline",
-      "checkedAt": "2027-01-02T10:54:18.867295+00:00"
+      "checkedAt": "2027-01-02T17:20:26.556529+00:00"
     },
     "wdable": {
       "status": "offline",
-      "checkedAt": "2027-01-02T10:54:20.060356+00:00"
+      "checkedAt": "2027-01-02T17:20:31.782019+00:00"
     }
   },
   "source": "github-pages"
